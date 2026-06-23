@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validador PDF/A - Intranet OAB/SC</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Open+Sans:wght@400;600&display=swap"
+        rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" type="image/png" href="images/icon.png">
+
+    <style>
+        /* ═══════════════════════════════════════════════════════
+           CARD VALIDADOR
+        ═══════════════════════════════════════════════════════ */
+        .flex-container-center {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            padding: 10px;
+        }
+
+        .validator-card {
+            width: 100%;
+            max-width: 800px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 30px;
+            transition: all 0.3s ease;
+            color: var(--text);
+            backdrop-filter: blur(2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        body.dark-theme .validator-card {
+            background: rgba(30, 30, 30, 0.8);
+            border: 1px solid #444;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        /* ─── Dropzone ──────────────────────────────────────── */
+        .dropzone {
+            border: 2px dashed rgba(0, 73, 143, 0.3);
+            border-radius: 10px;
+            padding: 45px 20px;
+            text-align: center;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.4);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        body.dark-theme .dropzone {
+            border-color: rgba(30, 136, 229, 0.3);
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .dropzone:hover,
+        .dropzone.dragover {
+            border-color: var(--primary-color);
+            background: rgba(0, 73, 143, 0.05);
+        }
+
+        body.dark-theme .dropzone:hover,
+        body.dark-theme .dropzone.dragover {
+            border-color: var(--secondary-color);
+            background: rgba(30, 136, 229, 0.08);
+        }
+
+        /* Mantém compatibilidade com SVG inline do dropzone */
+        .dropzone-icon svg {
+            width: 48px;
+            height: 48px;
+            fill: none;
+            stroke: var(--primary-color);
+            stroke-width: 1.5;
+            transition: all 0.3s ease;
+        }
+
+        body.dark-theme .dropzone-icon svg {
+            stroke: var(--secondary-color);
+        }
+
+        .dropzone-text .main-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .dropzone-text .sub-text {
+            font-size: 0.85rem;
+            color: #777;
+        }
+
+        body.dark-theme .dropzone-text .sub-text {
+            color: #aaa;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        /* ─── File Banner ───────────────────────────────────── */
+        .file-selected-banner {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(0, 73, 143, 0.05);
+            border: 1px solid rgba(0, 73, 143, 0.15);
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-top: 15px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        body.dark-theme .file-selected-banner {
+            background: rgba(30, 136, 229, 0.05);
+            border-color: rgba(30, 136, 229, 0.15);
+        }
+
+        .file-info-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .pdf-icon-mini {
+            font-size: 1.5rem;
+            color: #ef4444;
+            line-height: 1;
+        }
+
+        .file-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .file-name-label {
+            font-weight: 600;
+            font-size: 0.95rem;
+            max-width: 400px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .file-size-label {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        body.dark-theme .file-size-label {
+            color: #aaa;
+        }
+
+        .remove-file-btn {
+            background: none;
+            border: none;
+            color: #888;
+            cursor: pointer;
+            padding: 6px 8px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            font-size: 1rem;
+        }
+
+        .remove-file-btn:hover {
+            color: #f44336;
+            background: rgba(255, 0, 0, 0.08);
+        }
+
+        /* ─── Botão validar ─────────────────────────────────── */
+        .action-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        .btn-validate {
+            padding: 12px 24px;
+            border-radius: 30px;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            color: #fff;
+            font-family: var(--font-title);
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            font-size: 1rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-validate:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+            filter: brightness(1.05);
+        }
+
+        .btn-validate:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* ─── Error box ─────────────────────────────────────── */
+        .error-box {
+            display: none;
+            background: rgba(244, 67, 54, 0.1);
+            border: 1px solid rgba(244, 67, 54, 0.2);
+            border-radius: 8px;
+            padding: 12px 16px;
+            color: #ef5350;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 0.95rem;
+            margin-top: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .error-box i {
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        /* ═══════════════════════════════════════════════════════
+           SKELETON LOADERS
+        ═══════════════════════════════════════════════════════ */
+        @keyframes shimmer {
+            0% {
+                background-position: -800px 0;
+            }
+
+            100% {
+                background-position: 800px 0;
+            }
+        }
+
+        .sk {
+            background: linear-gradient(90deg, #ececec 25%, #d8d8d8 50%, #ececec 75%);
+            background-size: 800px 100%;
+            animation: shimmer 1.6s infinite linear;
+            border-radius: 6px;
+        }
+
+        body.dark-theme .sk {
+            background: linear-gradient(90deg, #2a2a2a 25%, #333 50%, #2a2a2a 75%);
+            background-size: 800px 100%;
+        }
+
+        .skeleton-panel {
+            display: none;
+            flex-direction: column;
+            gap: 20px;
+            margin-top: 30px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .sk-status-card {
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(0, 0, 0, 0.03);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        body.dark-theme .sk-status-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-color: rgba(255, 255, 255, 0.06);
+        }
+
+        .sk-status-left {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .sk-label {
+            height: 12px;
+            width: 120px;
+        }
+
+        .sk-title {
+            height: 28px;
+            width: 200px;
+        }
+
+        .sk-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .sk-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .sk-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .sk-cell {
+            background: rgba(0, 0, 0, 0.02);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            border-radius: 8px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        body.dark-theme .sk-cell {
+            background: rgba(255, 255, 255, 0.02);
+            border-color: rgba(255, 255, 255, 0.06);
+        }
+
+        .sk-cell-label {
+            height: 10px;
+            width: 80px;
+        }
+
+        .sk-cell-value {
+            height: 16px;
+            width: 140px;
+        }
+
+        .sk-cell.sk-full {
+            grid-column: span 2;
+        }
+
+        @media (max-width: 600px) {
+            .sk-cell.sk-full {
+                grid-column: span 1;
+            }
+        }
+
+        .sk-cell-value-lg {
+            height: 16px;
+            width: 280px;
+        }
+
+        .sk-iti-section {
+            background: rgba(0, 73, 143, 0.03);
+            border: 1px solid rgba(0, 73, 143, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        body.dark-theme .sk-iti-section {
+            background: rgba(30, 136, 229, 0.04);
+            border-color: rgba(30, 136, 229, 0.12);
+        }
+
+        .sk-iti-header-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sk-iti-badge {
+            height: 22px;
+            width: 90px;
+            border-radius: 20px;
+        }
+
+        .sk-iti-title {
+            height: 18px;
+            width: 200px;
+        }
+
+        .sk-iti-rows {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .sk-iti-row {
+            height: 40px;
+            border-radius: 8px;
+        }
+
+        /* ═══════════════════════════════════════════════════════
+           PAINEL DE RESULTADOS
+        ═══════════════════════════════════════════════════════ */
+        .results-panel {
+            display: none;
+            flex-direction: column;
+            gap: 20px;
+            margin-top: 30px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .result-status-card {
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .result-status-card.compliant {
+            background: rgba(16, 185, 129, 0.08);
+            border-color: rgba(16, 185, 129, 0.2);
+        }
+
+        .result-status-card.failed {
+            background: rgba(239, 68, 68, 0.08);
+            border-color: rgba(239, 68, 68, 0.2);
+        }
+
+        .result-status-card.loading {
+            background: rgba(0, 73, 143, 0.05);
+            border-color: rgba(0, 73, 143, 0.15);
+        }
+
+        body.dark-theme .result-status-card.loading {
+            background: rgba(30, 136, 229, 0.08);
+            border-color: rgba(30, 136, 229, 0.18);
+        }
+
+        .status-badge-container {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .status-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #777;
+            font-weight: 600;
+        }
+
+        body.dark-theme .status-label {
+            color: #bbb;
+        }
+
+        .status-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            font-family: var(--font-title);
+        }
+
+        .result-status-card.compliant .status-title {
+            color: #10b981;
+        }
+
+        .result-status-card.failed .status-title {
+            color: #ef4444;
+        }
+
+        .result-status-card.loading .status-title {
+            color: #777;
+        }
+
+        body.dark-theme .result-status-card.loading .status-title {
+            color: #aaa;
+        }
+
+        .status-icon-giant {
+            font-size: 2.5rem;
+            line-height: 1;
+        }
+
+        .result-status-card.compliant .status-icon-giant {
+            color: #10b981;
+        }
+
+        .result-status-card.failed .status-icon-giant {
+            color: #ef4444;
+        }
+
+        .result-status-card.loading .status-icon-giant {
+            color: #999;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .detail-item {
+            background: rgba(0, 0, 0, 0.02);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            border-radius: 8px;
+            padding: 15px;
+            transition: all 0.2s ease;
+        }
+
+        body.dark-theme .detail-item {
+            background: rgba(255, 255, 255, 0.02);
+            border-color: rgba(255, 255, 255, 0.06);
+        }
+
+        .detail-item:hover {
+            background: rgba(0, 0, 0, 0.04);
+        }
+
+        body.dark-theme .detail-item:hover {
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .detail-label {
+            font-size: 0.75rem;
+            color: #777;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        body.dark-theme .detail-label {
+            color: #aaa;
+        }
+
+        .detail-value {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text);
+            word-break: break-word;
+        }
+
+        .signatures-section {
+            grid-column: span 2;
+        }
+
+        @media (max-width: 600px) {
+            .signatures-section {
+                grid-column: span 1;
+            }
+        }
+
+        .signatures-list {
+            margin-top: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .signature-pill {
+            background: rgba(30, 136, 229, 0.08);
+            border: 1px solid rgba(30, 136, 229, 0.15);
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .signature-pill i {
+            font-size: 0.85rem;
+            color: var(--secondary-color);
+        }
+
+        .no-signatures {
+            font-style: italic;
+            color: #777;
+            font-size: 0.85rem;
+        }
+
+        body.dark-theme .no-signatures {
+            color: #aaa;
+        }
+
+        /* Badge PDF/A perfil */
+        .pdfa-badge {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 20px;
+            margin-left: 6px;
+            background: rgba(0, 73, 143, 0.1);
+            color: var(--primary-color);
+            vertical-align: middle;
+        }
+
+        body.dark-theme .pdfa-badge {
+            background: rgba(30, 136, 229, 0.15);
+            color: var(--secondary-color);
+        }
+
+        /* ═══════════════════════════════════════════════════════
+           SEÇÃO ITI / ICP-BRASIL
+        ═══════════════════════════════════════════════════════ */
+        .iti-section {
+            background: rgba(0, 73, 143, 0.03);
+            border: 1px solid rgba(0, 73, 143, 0.12);
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        body.dark-theme .iti-section {
+            background: rgba(30, 136, 229, 0.04);
+            border-color: rgba(30, 136, 229, 0.14);
+        }
+
+        .iti-header-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .iti-logo-badge {
+            background: linear-gradient(135deg, #00498f, #1e88e5);
+            color: #fff;
+            font-family: var(--font-title);
+            font-weight: 700;
+            font-size: 0.7rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        .iti-section-title {
+            font-family: var(--font-title);
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        body.dark-theme .iti-section-title {
+            color: var(--secondary-color);
+        }
+
+        .iti-notice {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.03);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            border-radius: 8px;
+            padding: 12px 14px;
+            font-size: 0.88rem;
+            color: #666;
+        }
+
+        body.dark-theme .iti-notice {
+            background: rgba(255, 255, 255, 0.03);
+            border-color: rgba(255, 255, 255, 0.07);
+            color: #aaa;
+        }
+
+        .iti-notice.warning {
+            background: rgba(245, 158, 11, 0.07);
+            border-color: rgba(245, 158, 11, 0.2);
+            color: #92400e;
+        }
+
+        body.dark-theme .iti-notice.warning {
+            color: #fbbf24;
+        }
+
+        .iti-notice i {
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .iti-signers-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .iti-signer-card {
+            border-radius: 8px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .iti-signer-card.conforme {
+            background: rgba(16, 185, 129, 0.07);
+            border-color: rgba(16, 185, 129, 0.18);
+        }
+
+        .iti-signer-card.nao-conforme {
+            background: rgba(239, 68, 68, 0.07);
+            border-color: rgba(239, 68, 68, 0.18);
+        }
+
+        .iti-signer-card.desconhecido {
+            background: rgba(0, 0, 0, 0.03);
+            border-color: rgba(0, 0, 0, 0.07);
+        }
+
+        body.dark-theme .iti-signer-card.desconhecido {
+            background: rgba(255, 255, 255, 0.03);
+            border-color: rgba(255, 255, 255, 0.07);
+        }
+
+        .iti-signer-info {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .iti-signer-name {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--text);
+            word-break: break-word;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .iti-signer-meta {
+            font-size: 0.8rem;
+            color: #777;
+        }
+
+        body.dark-theme .iti-signer-meta {
+            color: #aaa;
+        }
+
+        .iti-signer-badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .iti-signer-badge.conforme {
+            background: rgba(16, 185, 129, 0.15);
+            color: #065f46;
+        }
+
+        .iti-signer-badge.nao-conforme {
+            background: rgba(239, 68, 68, 0.15);
+            color: #991b1b;
+        }
+
+        body.dark-theme .iti-signer-badge.conforme {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+        }
+
+        body.dark-theme .iti-signer-badge.nao-conforme {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+        }
+
+        .iti-footer-note {
+            font-size: 0.75rem;
+            color: #999;
+            text-align: right;
+            font-style: italic;
+        }
+
+        body.dark-theme .iti-footer-note {
+            color: #666;
+        }
+
+        /* ═══════════════════════════════════════════════════════
+           ANIMAÇÕES
+        ═══════════════════════════════════════════════════════ */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ══════════════════════════════════════════════════════
+         HEADER — mantido exatamente como o usuário deixou
+    ══════════════════════════════════════════════════════ -->
+    <header>
+        <div class="container header-content">
+            <div class="header-left">
+                <a href="https://intranet.oab-sc.org.br/" class="icon-btn home-button" title="Página Inicial">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M11.47 3.84a.75.75 0 0 1 1.06 0l8.635 8.635a.75.75 0 1 1-1.06 1.06l-.312-.312V21a.75.75 0 0 1-.75.75H13.5A.75.75 0 0 1 12.75 21v-5.25a.75.75 0 0 0-.75-.75h-1.5a.75.75 0 0 0-.75.75V21a.75.75 0 0 1-.75.75H4.5a.75.75 0 0 1-.75-.75v-7.777l-.312.312a.75.75 0 0 1-1.06-1.06l8.635-8.635Z" />
+                    </svg>
+                </a>
+                <button id="theme-toggle" class="icon-btn theme-button" title="Alterar tema">
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 2.25a.75.75 0 0 1 .75.75v2.25a.75.75 0 0 1-1.5 0V3a.75.75 0 0 1 .75-.75ZM7.5 12a4.5 4.5 0 1 1 9 0 4.5 4.5 0 0 1-9 0ZM18.894 6.106a.75.75 0 0 1 0 1.06l-1.591 1.592a.75.75 0 0 1-1.06-1.061l1.591-1.592a.75.75 0 0 1 1.06 0ZM21.75 12a.75.75 0 0 1-.75.75h-2.25a.75.75 0 0 1 0-1.5h2.25a.75.75 0 0 1 .75.75ZM17.834 17.834a.75.75 0 0 1-1.06 0l-1.592-1.591a.75.75 0 1 1 1.06-1.06l1.591 1.591a.75.75 0 0 1 0 1.06ZM12 21.75a.75.75 0 0 1-.75-.75v-2.25a.75.75 0 0 1 1.5 0v2.25a.75.75 0 0 1-.75-.75ZM5.166 17.834a.75.75 0 0 1 0-1.06l1.591-1.591a.75.75 0 1 1-1.06-1.06l-1.591 1.591a.75.75 0 0 1-1.06 0ZM3 12a.75.75 0 0 1 .75-.75h2.25a.75.75 0 0 1 0 1.5H3.75A.75.75 0 0 1 3 12ZM6.106 5.106a.75.75 0 0 1 1.06 0l1.592 1.591a.75.75 0 0 1-1.06 1.06L6.106 6.166a.75.75 0 0 1 0-1.06Z" />
+                    </svg>
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                        <path fill-rule="evenodd"
+                            d="M9.528 1.718a.75.75 0 0 1 .162.819A8.97 8.97 0 0 0 9 6a9 9 0 0 0 9 9 8.97 8.97 0 0 0 3.463-.69.75.75 0 0 1 .981.981A10.503 10.503 0 0 1 18 19.5a10.5 10.5 0 0 1-10.5-10.5A10.503 10.503 0 0 1 9.528 1.718Z"
+                            clip-rule="evenodd" />
+                    </svg>
+                </button>
+            </div>
+            <div class="logo">
+                <a href="#"><img src="images/INTRANET.png" alt="Logo Intranet OAB" class="card-dark"></a>
+            </div>
+            <div class="header-right">
+
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section>
+            <div style="height: 20px;"></div>
+            <h1 class="section-title" data-aos="fade-down">Validador PDF/A &amp; Metadados</h1>
+
+            <div class="flex-container-center" data-aos="fade-up">
+                <div class="validator-card">
+
+                    <!-- ── Dropzone — ícone SVG mantido com seta rotacionada ── -->
+                    <div class="dropzone" id="dropzone">
+                        <div class="dropzone-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M12 16V8M12 8L9 11M12 8L15 11" stroke="var(--primary-color)"
+                                    stroke-linecap="round" stroke-linejoin="round" />
+                                <path d="M3 15v3c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2v-3M17 5H9.5a2.5 2.5 0 0 0 0 5H12"
+                                    transform="rotate(180 12 12)" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </div>
+                        <div class="dropzone-text">
+                            <span class="main-text">Arraste seu PDF aqui</span>
+                            <span class="sub-text">ou clique para selecionar do computador</span>
+                        </div>
+                        <input type="file" id="fileInput" accept=".pdf">
+                    </div>
+
+                    <!-- ── File Banner — ícone FA ── -->
+                    <div class="file-selected-banner" id="fileBanner">
+                        <div class="file-info-container">
+                            <div class="pdf-icon-mini">
+                                <i class="fa-solid fa-file-pdf"></i>
+                            </div>
+                            <div class="file-details">
+                                <span class="file-name-label" id="fileName">-</span>
+                                <span class="file-size-label" id="fileSize">-</span>
+                            </div>
+                        </div>
+                        <button class="remove-file-btn" id="removeFileBtn" title="Remover arquivo">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+
+                    <!-- ── Botão — ícone FA ── -->
+                    <div class="action-container">
+                        <button class="btn-validate" id="validateBtn" disabled>
+                            <i class="fa-solid fa-shield-halved"></i>
+                            Validar Documento
+                        </button>
+                    </div>
+
+                    <!-- ── Error box — ícone FA ── -->
+                    <div class="error-box" id="errorBox">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span id="errorText">Erro ao processar o documento.</span>
+                    </div>
+
+                    <!-- ══════════════════════════════════════════════
+                         SKELETON LOADERS
+                         Aparece imediatamente ao clicar em Validar.
+                         Substituído pelo painel real quando o primeiro
+                         chunk de dados chegar do backend.
+                    ══════════════════════════════════════════════ -->
+                    <div class="skeleton-panel" id="skeletonPanel">
+
+                        <!-- Skeleton: card de status -->
+                        <div class="sk-status-card">
+                            <div class="sk-status-left">
+                                <div class="sk sk-label"></div>
+                                <div class="sk sk-title"></div>
+                            </div>
+                            <div class="sk sk-circle"></div>
+                        </div>
+
+                        <!-- Skeleton: grid de metadados -->
+                        <div class="sk-grid">
+                            <div class="sk-cell">
+                                <div class="sk sk-cell-label"></div>
+                                <div class="sk sk-cell-value"></div>
+                            </div>
+                            <div class="sk-cell">
+                                <div class="sk sk-cell-label"></div>
+                                <div class="sk sk-cell-value"></div>
+                            </div>
+                            <div class="sk-cell">
+                                <div class="sk sk-cell-label"></div>
+                                <div class="sk sk-cell-value"></div>
+                            </div>
+                            <div class="sk-cell">
+                                <div class="sk sk-cell-label"></div>
+                                <div class="sk sk-cell-value"></div>
+                            </div>
+                            <div class="sk-cell">
+                                <div class="sk sk-cell-label"></div>
+                                <div class="sk sk-cell-value"></div>
+                            </div>
+                            <div class="sk-cell">
+                                <div class="sk sk-cell-label"></div>
+                                <div class="sk sk-cell-value"></div>
+                            </div>
+                            <div class="sk-cell sk-full">
+                                <div class="sk sk-cell-label"></div>
+                                <div class="sk sk-cell-value-lg"></div>
+                            </div>
+                        </div>
+
+                        <!-- Skeleton: seção ITI -->
+                        <div class="sk-iti-section">
+                            <div class="sk-iti-header-row">
+                                <div class="sk sk-iti-badge"></div>
+                                <div class="sk sk-iti-title"></div>
+                            </div>
+                            <div class="sk-iti-rows">
+                                <div class="sk sk-iti-row"></div>
+                                <div class="sk sk-iti-row"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ══════════════════════════════════════════════
+                         PAINEL DE RESULTADOS REAIS
+                         Oculto enquanto skeleton está visível.
+                         Preenchido de forma incremental via streaming.
+                    ══════════════════════════════════════════════ -->
+                    <div class="results-panel" id="resultsPanel">
+
+                        <!-- Card de status veraPDF -->
+                        <div class="result-status-card loading" id="resultHeader">
+                            <div class="status-badge-container">
+                                <span class="status-label">Resultado do veraPDF</span>
+                                <span class="status-title" id="resultStatusText">
+                                    <i class="fas fa-circle-notch fa-spin"></i> Validando...
+                                </span>
+                            </div>
+                            <div class="status-icon-giant" id="resultStatusIcon">
+                                <i class="fas fa-circle-notch fa-spin"></i>
+                            </div>
+                        </div>
+
+                        <!-- Grid de metadados -->
+                        <div class="details-grid">
+                            <div class="detail-item">
+                                <span class="detail-label">
+                                    <i class="fa-solid fa-file-pdf" style="margin-right:4px;color:#ef4444;"></i>
+                                    Nome do Arquivo
+                                </span>
+                                <span class="detail-value" id="resFileName">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">
+                                    <i class="fa-solid fa-code-branch" style="margin-right:4px;"></i>
+                                    Versão do PDF
+                                </span>
+                                <span class="detail-value" id="resPdfVersion">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">
+                                    <i class="fa-solid fa-tag" style="margin-right:4px;"></i>
+                                    Versão PDF/A
+                                </span>
+                                <span class="detail-value" id="resPdfaProfile">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">
+                                    <i class="fa-solid fa-clock" style="margin-right:4px;"></i>
+                                    Última Modificação
+                                </span>
+                                <span class="detail-value" id="resLastMod">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">
+                                    <i class="fa-solid fa-user-pen" style="margin-right:4px;"></i>
+                                    Modificado Por
+                                </span>
+                                <span class="detail-value" id="resAuthor">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">
+                                    <i class="fa-solid fa-layer-group" style="margin-right:4px;"></i>
+                                    Revisões (Versões)
+                                </span>
+                                <span class="detail-value" id="resRevisions">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">
+                                    <i class="fa-solid fa-pen-nib" style="margin-right:4px;"></i>
+                                    Assinatura no PDF
+                                </span>
+                                <span class="detail-value" id="resHasSignature">-</span>
+                            </div>
+                            <div class="detail-item signatures-section">
+                                <span class="detail-label">
+                                    <i class="fa-solid fa-signature" style="margin-right:4px;"></i>
+                                    Assinaturas do PDF
+                                </span>
+                                <div id="resSignaturesList" class="signatures-list">
+                                    <span class="no-signatures">Nenhuma assinatura digital encontrada.</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Seção ITI / ICP-Brasil -->
+                        <div class="iti-section" id="itiSection">
+                            <div class="iti-header-row">
+                                <span class="iti-logo-badge">ICP-Brasil</span>
+                                <span class="iti-section-title">
+                                    <i class="fa-solid fa-certificate" style="margin-right:5px;"></i>
+                                    Verificação de Assinatura Digital (ITI)
+                                </span>
+                            </div>
+                            <div id="itiContent">
+                                <!-- Preenchido via JS -->
+                            </div>
+                            <div class="iti-footer-note" id="itiFooterNote"></div>
+                        </div>
+
+                    </div><!-- /results-panel -->
+
+                </div><!-- /validator-card -->
+            </div><!-- /flex -->
+            <div style="height: 40px;"></div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>Ordem dos Advogados do Brasil - SC | Desenvolvido pelo Departamento de TI</p>
+            <p>© <span id="current-year"></span></p>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="js/script.js"></script>
+
+    <script>
+        /* ── Referências DOM ──────────────────────────────────── */
+        const dropzone = document.getElementById('dropzone');
+        const fileInput = document.getElementById('fileInput');
+        const fileBanner = document.getElementById('fileBanner');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+        const removeFileBtn = document.getElementById('removeFileBtn');
+        const validateBtn = document.getElementById('validateBtn');
+        const errorBox = document.getElementById('errorBox');
+        const errorText = document.getElementById('errorText');
+        const skeletonPanel = document.getElementById('skeletonPanel');
+        const resultsPanel = document.getElementById('resultsPanel');
+
+        const resultHeader = document.getElementById('resultHeader');
+        const resultStatusText = document.getElementById('resultStatusText');
+        const resultStatusIcon = document.getElementById('resultStatusIcon');
+        const resFileName = document.getElementById('resFileName');
+        const resPdfVersion = document.getElementById('resPdfVersion');
+        const resPdfaProfile = document.getElementById('resPdfaProfile');
+        const resLastMod = document.getElementById('resLastMod');
+        const resAuthor = document.getElementById('resAuthor');
+        const resRevisions = document.getElementById('resRevisions');
+        const resHasSignature = document.getElementById('resHasSignature');
+        const resSignaturesList = document.getElementById('resSignaturesList');
+        const itiContent = document.getElementById('itiContent');
+        const itiFooterNote = document.getElementById('itiFooterNote');
+
+        let selectedFile = null;
+
+        /* ── Drag & Drop ──────────────────────────────────────── */
+        ['dragenter', 'dragover'].forEach(ev => {
+            dropzone.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); dropzone.classList.add('dragover'); }, false);
+        });
+        ['dragleave', 'drop'].forEach(ev => {
+            dropzone.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); dropzone.classList.remove('dragover'); }, false);
+        });
+        dropzone.addEventListener('drop', e => { if (e.dataTransfer.files.length > 0) handleFileSelect(e.dataTransfer.files[0]); });
+        dropzone.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', e => { if (e.target.files.length > 0) handleFileSelect(e.target.files[0]); });
+        removeFileBtn.addEventListener('click', e => { e.stopPropagation(); resetFileSelection(); });
+
+        /* ── Helpers ──────────────────────────────────────────── */
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024, sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function noticeHTML(type, iconClass, msg) {
+            const warn = type === 'warning';
+            return `<div class="iti-notice${warn ? ' warning' : ''}">
+                        <i class="fas ${escapeHtml(iconClass)}"></i>
+                        <span>${escapeHtml(msg)}</span>
+                    </div>`;
+        }
+
+        function handleFileSelect(file) {
+            if (file.type !== 'application/pdf' && !file.name.endsWith('.pdf')) {
+                showError('Por favor, envie apenas arquivos em formato PDF.');
+                resetFileSelection(); return;
+            }
+            if (file.size > 50 * 1024 * 1024) {
+                showError('Tamanho de arquivo excede o limite máximo permitido de 50 MB.');
+                resetFileSelection(); return;
+            }
+            selectedFile = file;
+            fileName.textContent = file.name;
+            fileSize.textContent = formatBytes(file.size);
+            dropzone.style.display = 'none';
+            fileBanner.style.display = 'flex';
+            validateBtn.disabled = false;
+            hideError();
+            hidePanels();
+        }
+
+        function resetFileSelection() {
+            selectedFile = null; fileInput.value = '';
+            dropzone.style.display = 'flex'; fileBanner.style.display = 'none';
+            validateBtn.disabled = true; hidePanels();
+        }
+
+        function showError(msg) {
+            errorText.textContent = msg;
+            errorBox.style.display = 'flex';
+            errorBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        function hideError() { errorBox.style.display = 'none'; }
+        function hidePanels() {
+            skeletonPanel.style.display = 'none';
+            resultsPanel.style.display = 'none';
+        }
+
+        /* ── Botão Validar — Streaming incremental ────────────── */
+        validateBtn.addEventListener('click', () => {
+            if (!selectedFile) return;
+
+            hideError();
+            hidePanels();
+            validateBtn.disabled = true;
+
+            /* 1. Mostra skeleton IMEDIATAMENTE — sem esperar resposta */
+            skeletonPanel.style.display = 'flex';
+            resultsPanel.style.display = 'none';
+            skeletonPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            /* Prepara painel de resultados em estado de "aguardando" */
+            resultHeader.className = 'result-status-card loading';
+            resultStatusText.innerHTML = '<div class="sk" style="height:20px;width:150px;margin-top:5px;"></div>';
+            resultStatusIcon.innerHTML = '<div class="sk" style="width:36px;height:36px;border-radius:50%;"></div>';
+            resPdfaProfile.innerHTML = '<div class="sk" style="height:14px;width:80px;"></div>';
+            itiContent.innerHTML = `
+                <div class="sk-iti-rows" style="display:flex;flex-direction:column;gap:10px;width:100%;">
+                    <div class="sk sk-iti-row" style="height:54px;border-radius:8px;"></div>
+                    <div class="sk sk-iti-row" style="height:54px;border-radius:8px;"></div>
+                </div>
+            `;
+            itiFooterNote.textContent = '';
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            fetch('/validate', { method: 'POST', body: formData })
+                .then(response => {
+                    if (!response.ok) {
+                        return response.json().then(err => {
+                            throw new Error(err.error || 'Erro no processamento.');
+                        });
+                    }
+
+                    const reader = response.body.getReader();
+                    const decoder = new TextDecoder();
+                    let buffer = '';
+
+                    function read() {
+                        return reader.read().then(({ done, value }) => {
+                            if (value) {
+                                buffer += decoder.decode(value, { stream: !done });
+                                const lines = buffer.split('\n');
+                                buffer = lines.pop(); // guarda linha incompleta
+
+                                for (const line of lines) {
+                                    if (line.trim()) {
+                                        try {
+                                            handleChunk(JSON.parse(line));
+                                        } catch (e) {
+                                            console.error('[Stream] Erro ao parsear chunk:', line, e);
+                                        }
+                                    }
+                                }
+                            }
+                            if (done) {
+                                if (buffer.trim()) {
+                                    try { handleChunk(JSON.parse(buffer)); }
+                                    catch (e) { console.error('[Stream] Chunk final inválido:', buffer); }
+                                }
+                                validateBtn.disabled = false;
+                                return;
+                            }
+                            return read();
+                        });
+                    }
+                    return read();
+                })
+                .catch(error => {
+                    hidePanels();
+                    showError(error.message);
+                    validateBtn.disabled = false;
+                });
+        });
+
+        /* ── Processa cada chunk do stream NDJSON ─────────────── */
+        function handleChunk(chunk) {
+            if (chunk.step === 'metadata') {
+                /* Transição: esconde skeleton, mostra painel de resultados */
+                skeletonPanel.style.display = 'none';
+                resultsPanel.style.display = 'flex';
+                resultsPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+                /* Preenche metadados */
+                resFileName.textContent = chunk.nome || '-';
+                resPdfVersion.textContent = chunk.versao_pdf || '-';
+                resLastMod.textContent = chunk.ultima_modificacao || '-';
+                resAuthor.textContent = chunk.modificado_por || '-';
+                resRevisions.textContent = chunk.num_versoes || '1';
+
+                if (chunk.tem_assinatura) {
+                    resHasSignature.innerHTML = 'Sim <i class="fas fa-pen-nib" style="color:var(--secondary-color)"></i>';
+                } else {
+                    resHasSignature.innerHTML = 'Não <i class="fas fa-ban" style="color:#aaa"></i>';
+                }
+
+                /* Signatários (pypdf) */
+                resSignaturesList.innerHTML = '';
+                if (chunk.tem_assinatura && chunk.assinaturas && chunk.assinaturas.length > 0) {
+                    chunk.assinaturas.forEach(signer => {
+                        const pill = document.createElement('div');
+                        pill.className = 'signature-pill';
+                        pill.innerHTML = `<i class="fas fa-signature"></i> ${escapeHtml(signer)}`;
+                        resSignaturesList.appendChild(pill);
+                    });
+                } else {
+                    const span = document.createElement('span');
+                    span.className = 'no-signatures';
+                    span.innerHTML = '<i class="fas fa-ban" style="margin-right:5px;"></i>Nenhuma assinatura digital encontrada na estrutura do PDF.';
+                    resSignaturesList.appendChild(span);
+                }
+
+                /* Status e ITI ainda em progresso */
+                itiContent.innerHTML = `
+                    <div class="sk-iti-rows" style="display:flex;flex-direction:column;gap:10px;width:100%;">
+                        <div class="sk sk-iti-row" style="height:54px;border-radius:8px;"></div>
+                        <div class="sk sk-iti-row" style="height:54px;border-radius:8px;"></div>
+                    </div>
+                `;
+
+            } else if (chunk.step === 'verapdf') {
+                if (chunk.pdf_a) {
+                    resultHeader.className = 'result-status-card compliant';
+                    resultStatusText.innerHTML = '<i class="fas fa-check-circle"></i> PDF/A CONFORME';
+                    resultStatusIcon.innerHTML = '<i class="fas fa-check-circle"></i>';
+                } else {
+                    resultHeader.className = 'result-status-card failed';
+                    resultStatusText.innerHTML = '<i class="fas fa-times-circle"></i> NÃO CONFORME';
+                    resultStatusIcon.innerHTML = '<i class="fas fa-times-circle"></i>';
+                }
+
+                if (chunk.pdfa_perfil) {
+                    resPdfaProfile.innerHTML = `<i class="fas fa-tag" style="margin-right:4px;color:var(--primary-color)"></i>${escapeHtml(chunk.pdfa_perfil)}`;
+                } else {
+                    resPdfaProfile.textContent = 'Não detectado';
+                }
+
+            } else if (chunk.step === 'verapdf_error') {
+                resultHeader.className = 'result-status-card failed';
+                resultStatusText.innerHTML = '<i class="fas fa-exclamation-triangle"></i> ERRO VERAPDF';
+                resultStatusIcon.innerHTML = '<i class="fas fa-exclamation-triangle"></i>';
+                resPdfaProfile.textContent = 'Erro de validação';
+                showError(chunk.error);
+
+            } else if (chunk.step === 'iti') {
+                displayItiResults(chunk.iti);
+
+            } else if (chunk.step === 'iti_error') {
+                itiContent.innerHTML = noticeHTML('warning', 'fa-triangle-exclamation', chunk.error);
+                itiFooterNote.textContent = '';
+
+            } else if (chunk.step === 'error') {
+                hidePanels();
+                showError(chunk.error);
+            }
+
+            if (window.AOS) AOS.refresh();
+        }
+
+        /* ── Renderiza resultados ICP-Brasil (validação local) ─── */
+        function displayItiResults(iti) {
+            itiContent.innerHTML = '';
+            itiFooterNote.textContent = '';
+
+            /* Atualiza título da seção dinamicamente */
+            const itiTitle = document.querySelector('.iti-section-title');
+            const itiBadge = document.querySelector('.iti-logo-badge');
+            if (iti && iti.validacao_local) {
+                if (itiTitle) itiTitle.innerHTML =
+                    '<i class="fa-solid fa-shield-halved" style="margin-right:5px;"></i>Verificação ICP-Brasil';
+                if (itiBadge) itiBadge.textContent = 'ICP-Brasil';
+            } else {
+                if (itiTitle) itiTitle.innerHTML =
+                    '<i class="fa-solid fa-certificate" style="margin-right:5px;"></i>Verificação de Assinatura Digital (ITI)';
+                if (itiBadge) itiBadge.textContent = 'ICP-Brasil';
+            }
+
+            if (!iti) {
+                itiContent.innerHTML = noticeHTML('info', 'fa-circle-info', 'Verificação não foi executada.');
+                return;
+            }
+            if (iti.erro && !iti.disponivel) {
+                itiContent.innerHTML = noticeHTML('warning', 'fa-triangle-exclamation',
+                    `${iti.erro}`);
+                return;
+            }
+            if (iti.disponivel && !iti.tem_assinatura_icpbrasil) {
+                itiContent.innerHTML = noticeHTML('info', 'fa-circle-info',
+                    'Nenhuma assinatura ICP-Brasil detectada neste documento.');
+                setItiFooter(iti);
+                return;
+            }
+            if (iti.disponivel && iti.tem_assinatura_icpbrasil && iti.signatarios.length === 0) {
+                const fmt = iti.formato ? ` (${escapeHtml(iti.formato)})` : '';
+                itiContent.innerHTML = noticeHTML('info', 'fa-circle-check',
+                    `${iti.quantidade_assinaturas} assinatura(s) ICP-Brasil detectada(s)${fmt}. Relatório detalhado não disponível.`);
+                setItiFooter(iti);
+                return;
+            }
+
+            /* Cards de signatários */
+            const list = document.createElement('div');
+            list.className = 'iti-signers-list';
+
+            iti.signatarios.forEach(sig => {
+                const card = document.createElement('div');
+                const classe = sig.conforme === true ? 'conforme' : sig.conforme === false ? 'nao-conforme' : 'desconhecido';
+                card.className = `iti-signer-card ${classe}`;
+
+                const badgeIcon = sig.conforme === true ? 'fa-circle-check' : sig.conforme === false ? 'fa-circle-xmark' : 'fa-circle-question';
+                const badgeLabel = sig.conforme === true ? 'VÁLIDO' : sig.conforme === false ? 'NÃO VÁLIDO' : 'DESCONHECIDO';
+                const badgeCls = sig.conforme === true ? 'conforme' : sig.conforme === false ? 'nao-conforme' : '';
+
+                /* Linha de metadados do signatário */
+                const metas = [];
+                if (sig.tipo_certificado) metas.push(`<i class="fas fa-id-card fa-xs"></i> ${escapeHtml(sig.tipo_certificado)}`);
+                if (sig.cpf) metas.push(`CPF: ${escapeHtml(sig.cpf)}`);
+                if (sig.cnpj) metas.push(`CNPJ: ${escapeHtml(sig.cnpj)}`);
+                if (sig.data_nascimento) metas.push(`Nasc.: ${escapeHtml(sig.data_nascimento)}`);
+                if (sig.data_hora) metas.push(`<i class="fas fa-clock fa-xs"></i> ${escapeHtml(sig.data_hora)}`);
+                if (iti.formato) metas.push(`${escapeHtml(iti.formato)}`);
+
+                /* Alerta de integridade */
+                const integridadeHTML = sig.documento_alterado
+                    ? `<span style="font-size:.78rem;color:#ef4444;display:flex;align-items:center;gap:4px;margin-top:4px;">
+                           <i class="fas fa-triangle-exclamation"></i> Documento modificado após esta assinatura
+                       </span>`
+                    : '';
+
+                card.innerHTML = `
+                    <div class="iti-signer-info">
+                        <span class="iti-signer-name">
+                            <i class="fas fa-signature" style="color:var(--secondary-color)"></i>
+                            ${escapeHtml(sig.nome)}
+                        </span>
+                        ${metas.length ? `<span class="iti-signer-meta">${metas.join(' &nbsp;·&nbsp; ')}</span>` : ''}
+                        ${integridadeHTML}
+                    </div>
+                    <span class="iti-signer-badge ${badgeCls}">
+                        <i class="fas ${badgeIcon}"></i> ${badgeLabel}
+                    </span>`;
+                list.appendChild(card);
+            });
+
+            itiContent.appendChild(list);
+            setItiFooter(iti);
+        }
+
+        function setItiFooter(iti) {
+            if (iti && iti.validacao_local) {
+                itiFooterNote.innerHTML =
+                    `<i class="fa-solid fa-laptop-code" style="font-size:.7rem;margin-right:4px;"></i>`
+                    + `Validação criptográfica via pyhanko · Cadeias ICP-Brasil (acraiz.icpbrasil.gov.br)`;
+            } else {
+                itiFooterNote.innerHTML =
+                    `<i class="fa-solid fa-server" style="font-size:.7rem;margin-right:4px;"></i>`
+                    + `Fonte: verificador.iti.br`;
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,7 @@
+flask==3.0.3
+pypdf==4.2.0
+werkzeug==3.0.3
+gunicorn==22.0.0
+requests==2.32.3
+pyhanko==0.21.0
+pyhanko-certvalidator==0.26.3

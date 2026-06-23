@@ -1,0 +1,266 @@
+/* === ESTILO INTRANET OAB/SC — ADAPTADO PARA VALIDADOR PDFA === */
+
+:root {
+    --primary-color: #00498f;
+    --secondary-color: #1e88e5;
+    /* Caminho ABSOLUTO a partir da raiz do site — evita 404 quando o CSS
+       é servido de /css/ e o browser resolvia como /css/images/wallpaper.png */
+    --bg-blur: url('/images/wallpaper.png');
+    --white: #fff;
+    --gray: #f4f4f4;
+    --text: #333;
+    --font-title: 'Montserrat', sans-serif;
+    --font-body: 'Open Sans', sans-serif;
+
+    color-scheme: light dark;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: var(--font-body);
+    background-color: var(--gray);
+    color: var(--text);
+    position: relative;
+    overflow-x: hidden;
+    background-image: var(--bg-blur);
+    background-size: cover;
+    background-attachment: fixed;
+    background-position: center;
+    transition: background-color 0.3s ease, color 0.3s ease;
+
+    /* Sticky footer */
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background-image: var(--bg-blur);
+    background-size: cover;
+    background-attachment: fixed;
+    background-position: center;
+    filter: blur(8px);
+    z-index: -1;
+    transition: background-image 0.5s ease-in-out;
+}
+
+/* ─── Layout ─────────────────────────────────── */
+.container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 0 20px;
+    width: 100%;
+}
+
+/* ─── Header ─────────────────────────────────── */
+header {
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(5px);
+    padding: 10px 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    transition: background-color 0.3s ease;
+    flex-shrink: 0;
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Lado esquerdo (botões home + tema) */
+.header-left {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    flex: 1;
+}
+
+/* Logo centrado */
+.logo {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.logo img {
+    height: 50px;
+    display: block;
+}
+
+/* Lado direito (usuário + sair) */
+.header-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex: 1;
+    gap: 15px;
+}
+
+/* ─── Botões Ícone (home, tema) ───────────────── */
+.icon-btn {
+    width: 44px;
+    height: 44px;
+    background: rgba(0, 73, 143, 0.1);
+    border: 1px solid rgba(0, 73, 143, 0.2);
+    border-radius: 50%;
+    cursor: pointer;
+    backdrop-filter: blur(5px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+    transition: background-color 0.3s ease, transform 0.2s ease, border-color 0.3s ease;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    text-decoration: none;
+    color: inherit;
+}
+
+.icon-btn:hover {
+    transform: scale(1.1);
+    background: rgba(0, 73, 143, 0.2);
+}
+
+.icon-btn svg {
+    width: 24px;
+    height: 24px;
+    transition: color 0.3s ease;
+}
+
+/* Botão de tema — ícones sol/lua */
+.theme-button .sun { color: var(--primary-color); display: block; }
+.theme-button .moon { color: var(--secondary-color); display: none; }
+
+/* Botão Home */
+.home-button svg { color: var(--primary-color); }
+
+/* ─── User Info & Logout ─────────────────────── */
+.user-info {
+    font-size: 0.8rem;
+    font-weight: bold;
+    color: var(--primary-color);
+    text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 250px;
+}
+
+.logout-btn {
+    color: red;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+/* ─── Main & Rodapé ──────────────────────────── */
+main {
+    padding: 40px 0;
+    margin-bottom: 20px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.section-title {
+    font-family: var(--font-title);
+    font-size: 2.2rem;
+    color: var(--white);
+    text-align: center;
+    margin-bottom: 40px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+}
+
+/* Botão padrão do intranet */
+.btn {
+    padding: 10px 16px;
+    border-radius: 30px;
+    background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+    color: #fff;
+    font-family: var(--font-title);
+    font-weight: bold;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+}
+
+footer {
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(5px);
+    color: var(--text);
+    text-align: center;
+    padding: 20px 0;
+    font-size: 0.8rem;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    flex-shrink: 0;
+    margin-top: auto;
+    width: 100%;
+    box-shadow: 0 -2px 5px rgba(0,0,0,0.1);
+}
+
+/* ─── Tema Escuro ────────────────────────────── */
+body.dark-theme {
+    --gray: #121212;
+    --text: #e0e0e0;
+}
+
+body.dark-theme::before {
+    background-image: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), var(--bg-blur);
+}
+
+body.dark-theme header {
+    background: rgba(18, 18, 18, 0.7);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+}
+
+/* Logo invertido no dark mode (igual ao intranet) */
+body.dark-theme .card-dark {
+    filter: brightness(0) invert(1);
+}
+
+/* Botões ícone no dark mode */
+body.dark-theme .icon-btn {
+    background: rgba(30, 136, 229, 0.1);
+    border-color: rgba(30, 136, 229, 0.2);
+}
+body.dark-theme .icon-btn:hover {
+    background: rgba(30, 136, 229, 0.25);
+}
+
+/* Ícones sol/lua no dark mode */
+body.dark-theme .theme-button .sun { display: none; }
+body.dark-theme .theme-button .moon { display: block; }
+
+/* Home button no dark mode */
+body.dark-theme .home-button svg { color: var(--secondary-color); }
+
+/* User info no dark mode */
+body.dark-theme .user-info { color: var(--secondary-color); }
+
+/* Rodapé no dark mode */
+body.dark-theme footer {
+    background: rgba(18, 18, 18, 0.7);
+    color: #aaa;
+    box-shadow: 0 -2px 5px rgba(0,0,0,0.5);
+}
+
+/* ─── Media Queries ──────────────────────────── */
+@media (max-width: 600px) {
+    .section-title { font-size: 1.8rem; }
+    .logo img { height: 40px; }
+    .user-info { display: none; }
+}

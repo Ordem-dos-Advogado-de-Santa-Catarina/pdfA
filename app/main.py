@@ -1,0 +1,147 @@
+import os
+import uuid
+import subprocess
+import json
+from flask import Flask, request, jsonify, Response
+from parser import parse_verapdf_output, extract_pdf_metadata, extract_pdfa_profile
+
+app = Flask(__name__, static_folder='static', static_url_path='')
+
+MAX_UPLOAD_MB   = int(os.environ.get('MAX_UPLOAD_MB', 50))
+app.config['MAX_CONTENT_LENGTH'] = MAX_UPLOAD_MB * 1024 * 1024
+UPLOAD_FOLDER   = "/tmp"
+VERAPDF_TIMEOUT = int(os.environ.get('VERAPDF_TIMEOUT', 90))
+
+
+def _warmup_verapdf():
+    try:
+        subprocess.run(["verapdf", "--version"], capture_output=True, text=True, timeout=30)
+    except Exception:
+        pass
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Rotas
+# ─────────────────────────────────────────────────────────────────────────────
+
+@app.route('/')
+def index():
+    return app.send_static_file('index.html')
+
+
+@app.route('/validate', methods=['POST'])
+def validate_pdf():
+    if 'file' not in request.files:
+        return jsonify({"error": "Nenhum arquivo enviado"}), 400
+
+    file = request.files['file']
+    if file.filename == '':
+        return jsonify({"error": "Nome de arquivo vazio"}), 400
+
+    file_uuid = str(uuid.uuid4())
+    temp_path = os.path.join(UPLOAD_FOLDER, f"{file_uuid}.pdf")
+    os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
+    try:
+        file.save(temp_path)
+        with open(temp_path, "rb") as f:
+            header = f.read(5)
+        if not header.startswith(b"%PDF-"):
+            os.remove(temp_path)
+            return jsonify({"error": "O arquivo enviado não é um PDF válido (cabeçalho incorreto)"}), 400
+    except Exception as e:
+        if os.path.exists(temp_path):
+            os.remove(temp_path)
+        return jsonify({"error": f"Erro ao salvar arquivo: {str(e)}"}), 400
+
+    orig_filename = file.filename
+
+    def generate():
+        try:
+            # ── Passo 1: Metadados via pypdf (rápido) ────────────────────────
+            metadata = extract_pdf_metadata(temp_path)
+            yield json.dumps({
+                "step":               "metadata",
+                "nome":               orig_filename,
+                "versao_pdf":         metadata["versao_pdf"],
+                "ultima_modificacao": metadata["ultima_modificacao"],
+                "modificado_por":     metadata["modificado_por"],
+                "num_versoes":        metadata["num_versoes"],
+                "tem_assinatura":     metadata["tem_assinatura"],
+                "assinaturas":        metadata["assinaturas"]
+            }, ensure_ascii=False) + "\n"
+
+            # ── Passo 2: veraPDF — validação PDF/A (pode demorar) ─────────────
+            try:
+                result_vera = subprocess.run(
+                    ["verapdf", "--format", "text", temp_path],
+                    capture_output=True, text=True, timeout=VERAPDF_TIMEOUT
+                )
+                stdout       = result_vera.stdout
+                pdfa_profile = extract_pdfa_profile(stdout)
+                is_compliant = (
+                    "PASS" in stdout or
+                    'compliant="true"' in stdout or
+                    "isCompliant: true" in stdout
+                )
+                yield json.dumps({
+                    "step":        "verapdf",
+                    "pdf_a":       is_compliant,
+                    "pdfa_perfil": pdfa_profile
+                }, ensure_ascii=False) + "\n"
+
+            except subprocess.TimeoutExpired:
+                yield json.dumps({
+                    "step":  "verapdf_error",
+                    "error": f"Tempo limite do veraPDF excedido ({VERAPDF_TIMEOUT}s)."
+                }, ensure_ascii=False) + "\n"
+            except FileNotFoundError:
+                yield json.dumps({
+                    "step":  "verapdf_error",
+                    "error": "veraPDF não encontrado no servidor."
+                }, ensure_ascii=False) + "\n"
+            except Exception as e:
+                yield json.dumps({
+                    "step":  "verapdf_error",
+                    "error": f"Erro ao executar veraPDF: {str(e)}"
+                }, ensure_ascii=False) + "\n"
+
+            # ── Passo 3: Validação ICP-Brasil local via pyhanko ────────────────
+            try:
+                from validator import validate_icp_brasil
+                iti_result = validate_icp_brasil(temp_path, orig_filename)
+                yield json.dumps({
+                    "step": "iti",
+                    "iti":  iti_result
+                }, ensure_ascii=False) + "\n"
+            except Exception as e:
+                yield json.dumps({
+                    "step":  "iti_error",
+                    "error": f"Erro na validação ICP-Brasil: {str(e)}"
+                }, ensure_ascii=False) + "\n"
+
+        except Exception as e:
+            yield json.dumps({
+                "step":  "error",
+                "error": f"Erro inesperado no servidor: {str(e)}"
+            }, ensure_ascii=False) + "\n"
+        finally:
+            if os.path.exists(temp_path):
+                try:
+                    os.remove(temp_path)
+                except Exception as ex:
+                    print(f"[Backend] Falha ao remover '{temp_path}': {ex}")
+
+    return Response(generate(), mimetype='application/x-ndjson')
+
+
+if __name__ == '__main__':
+    # Baixa cadeias ICP-Brasil antes de subir (não fatal)
+    try:
+        from boot_certs import download_trust_anchors
+        download_trust_anchors()
+    except Exception as e:
+        print(f"[boot] Aviso ao baixar certificados: {e}")
+
+    _warmup_verapdf()
+    app.run(host='0.0.0.0', port=3155, threaded=True, debug=False)
