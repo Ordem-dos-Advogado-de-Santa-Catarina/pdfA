@@ -2,15 +2,16 @@ import os
 import uuid
 import subprocess
 import json
+import concurrent.futures
 from flask import Flask, request, jsonify, Response
 from parser import parse_verapdf_output, extract_pdf_metadata, extract_pdfa_profile
 
 app = Flask(__name__, static_folder='static', static_url_path='')
 
-MAX_UPLOAD_MB   = int(os.environ.get('MAX_UPLOAD_MB', 50))
+MAX_UPLOAD_MB   = int(os.environ.get('MAX_UPLOAD_MB', 150))
 app.config['MAX_CONTENT_LENGTH'] = MAX_UPLOAD_MB * 1024 * 1024
 UPLOAD_FOLDER   = "/tmp"
-VERAPDF_TIMEOUT = int(os.environ.get('VERAPDF_TIMEOUT', 90))
+VERAPDF_TIMEOUT = int(os.environ.get('VERAPDF_TIMEOUT', 120))
 
 
 def _warmup_verapdf():
@@ -18,6 +19,63 @@ def _warmup_verapdf():
         subprocess.run(["verapdf", "--version"], capture_output=True, text=True, timeout=30)
     except Exception:
         pass
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Tarefas isoladas para execução em threads
+# ─────────────────────────────────────────────────────────────────────────────
+
+def _run_verapdf(temp_path):
+    """Executa veraPDF e retorna o chunk JSON correspondente."""
+    try:
+        result_vera = subprocess.run(
+            ["verapdf", "--format", "text", temp_path],
+            capture_output=True, text=True, timeout=VERAPDF_TIMEOUT
+        )
+        stdout       = result_vera.stdout
+        pdfa_profile = extract_pdfa_profile(stdout)
+        is_compliant = (
+            "PASS" in stdout or
+            'compliant="true"' in stdout or
+            "isCompliant: true" in stdout
+        )
+        return {
+            "step":        "verapdf",
+            "pdf_a":       is_compliant,
+            "pdfa_perfil": pdfa_profile
+        }
+
+    except subprocess.TimeoutExpired:
+        return {
+            "step":  "verapdf_error",
+            "error": f"Tempo limite do veraPDF excedido ({VERAPDF_TIMEOUT}s)."
+        }
+    except FileNotFoundError:
+        return {
+            "step":  "verapdf_error",
+            "error": "veraPDF não encontrado no servidor."
+        }
+    except Exception as e:
+        return {
+            "step":  "verapdf_error",
+            "error": f"Erro ao executar veraPDF: {str(e)}"
+        }
+
+
+def _run_icp_brasil(temp_path, orig_filename):
+    """Executa validação ICP-Brasil via pyhanko e retorna o chunk JSON."""
+    try:
+        from validator import validate_icp_brasil
+        iti_result = validate_icp_brasil(temp_path, orig_filename)
+        return {
+            "step": "iti",
+            "iti":  iti_result
+        }
+    except Exception as e:
+        return {
+            "step":  "iti_error",
+            "error": f"Erro na validação ICP-Brasil: {str(e)}"
+        }
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -71,54 +129,21 @@ def validate_pdf():
                 "assinaturas":        metadata["assinaturas"]
             }, ensure_ascii=False) + "\n"
 
-            # ── Passo 2: veraPDF — validação PDF/A (pode demorar) ─────────────
-            try:
-                result_vera = subprocess.run(
-                    ["verapdf", "--format", "text", temp_path],
-                    capture_output=True, text=True, timeout=VERAPDF_TIMEOUT
-                )
-                stdout       = result_vera.stdout
-                pdfa_profile = extract_pdfa_profile(stdout)
-                is_compliant = (
-                    "PASS" in stdout or
-                    'compliant="true"' in stdout or
-                    "isCompliant: true" in stdout
-                )
-                yield json.dumps({
-                    "step":        "verapdf",
-                    "pdf_a":       is_compliant,
-                    "pdfa_perfil": pdfa_profile
-                }, ensure_ascii=False) + "\n"
+            # ── Passo 2+3: veraPDF + ICP-Brasil em PARALELO ──────────────────
+            with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
+                future_verapdf = executor.submit(_run_verapdf, temp_path)
+                future_icp     = executor.submit(_run_icp_brasil, temp_path, orig_filename)
 
-            except subprocess.TimeoutExpired:
-                yield json.dumps({
-                    "step":  "verapdf_error",
-                    "error": f"Tempo limite do veraPDF excedido ({VERAPDF_TIMEOUT}s)."
-                }, ensure_ascii=False) + "\n"
-            except FileNotFoundError:
-                yield json.dumps({
-                    "step":  "verapdf_error",
-                    "error": "veraPDF não encontrado no servidor."
-                }, ensure_ascii=False) + "\n"
-            except Exception as e:
-                yield json.dumps({
-                    "step":  "verapdf_error",
-                    "error": f"Erro ao executar veraPDF: {str(e)}"
-                }, ensure_ascii=False) + "\n"
-
-            # ── Passo 3: Validação ICP-Brasil local via pyhanko ────────────────
-            try:
-                from validator import validate_icp_brasil
-                iti_result = validate_icp_brasil(temp_path, orig_filename)
-                yield json.dumps({
-                    "step": "iti",
-                    "iti":  iti_result
-                }, ensure_ascii=False) + "\n"
-            except Exception as e:
-                yield json.dumps({
-                    "step":  "iti_error",
-                    "error": f"Erro na validação ICP-Brasil: {str(e)}"
-                }, ensure_ascii=False) + "\n"
+                # Yield cada resultado assim que estiver pronto
+                for future in concurrent.futures.as_completed([future_verapdf, future_icp]):
+                    try:
+                        chunk = future.result()
+                        yield json.dumps(chunk, ensure_ascii=False) + "\n"
+                    except Exception as e:
+                        yield json.dumps({
+                            "step":  "error",
+                            "error": f"Erro em tarefa paralela: {str(e)}"
+                        }, ensure_ascii=False) + "\n"
 
         except Exception as e:
             yield json.dumps({

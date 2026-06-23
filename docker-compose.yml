@@ -10,11 +10,11 @@ services:
       resources:
         limits:
           cpus: "0.5"
-          memory: 512M   # JVM do verapdf precisa de mais memória para PDFs grandes
+          memory: 1G     # JVM do verapdf precisa de mais memória para PDFs grandes (até 150 MB)
     restart: unless-stopped
     tmpfs:
       - /tmp # uploads ficam apenas em memória/tmpfs, sem disco persistente
     environment:
       - FLASK_ENV=production
-      - VERAPDF_TIMEOUT=90      # Timeout do veraPDF em segundos
-      - MAX_UPLOAD_MB=50        # Limite de upload em MB
+      - VERAPDF_TIMEOUT=120     # Timeout do veraPDF em segundos
+      - MAX_UPLOAD_MB=150       # Limite de upload em MB

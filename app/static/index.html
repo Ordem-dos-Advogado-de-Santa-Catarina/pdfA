@@ -1174,8 +1174,8 @@
                 showError('Por favor, envie apenas arquivos em formato PDF.');
                 resetFileSelection(); return;
             }
-            if (file.size > 50 * 1024 * 1024) {
-                showError('Tamanho de arquivo excede o limite máximo permitido de 50 MB.');
+            if (file.size > 150 * 1024 * 1024) {
+                showError('Tamanho de arquivo excede o limite máximo permitido de 150 MB.');
                 resetFileSelection(); return;
             }
             selectedFile = file;

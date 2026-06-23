@@ -5,23 +5,46 @@ Usa pyhanko + pyhanko-certvalidator com as cadeias de confiança baixadas
 por boot_certs.py. Não depende de nenhuma API externa.
 """
 import os
+import logging
+
+# ── Imports do pyhanko no nível do módulo ─────────────────────────────────────
+# Isso garante que funcionem corretamente em contextos com ThreadPoolExecutor.
+try:
+    from pyhanko.sign.validation import validate_pdf_signature
+    from pyhanko.sign.validation.settings import KeyUsageConstraints
+    from pyhanko.pdf_utils.reader import PdfFileReader
+    from pyhanko_certvalidator import ValidationContext
+    from pyhanko.keys import load_cert_from_pemder
+
+    PYHANKO_AVAILABLE = True
+except ImportError:
+    PYHANKO_AVAILABLE = False
+
+logger = logging.getLogger(__name__)
 
 CERTS_DIR = os.environ.get('CERTS_DIR', '/app/certs')
 _EXTS     = ('.cer', '.crt', '.pem')
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Carrega certificados-raiz das cadeias ICP-Brasil em disco
+# Carrega TODOS os certificados ICP-Brasil em disco
 # ─────────────────────────────────────────────────────────────────────────────
 
-def load_all_trust_roots() -> list:
-    roots = []
+def load_all_certs() -> tuple:
+    """
+    Carrega todos os certificados (.cer, .crt, .pem) do diretório de certs.
+    Retorna (trust_roots, all_certs):
+      - trust_roots: lista de certificados auto-assinados (raízes de confiança)
+      - all_certs: lista com TODOS os certificados (raízes + intermediários)
+    """
+    trust_roots = []
+    all_certs   = []
+
     if not os.path.exists(CERTS_DIR):
-        return roots
-    try:
-        from pyhanko.keys import load_cert_from_pemder
-    except ImportError:
-        return roots
+        return trust_roots, all_certs
+
+    if not PYHANKO_AVAILABLE:
+        return trust_roots, all_certs
 
     for dirpath, _, files in os.walk(CERTS_DIR):
         for fname in files:
@@ -29,10 +52,14 @@ def load_all_trust_roots() -> list:
                 cert_path = os.path.join(dirpath, fname)
                 try:
                     cert = load_cert_from_pemder(cert_path)
-                    roots.append(cert)
+                    all_certs.append(cert)
+                    # Certificado auto-assinado = raiz de confiança
+                    if cert.subject == cert.issuer:
+                        trust_roots.append(cert)
                 except Exception:
                     pass  # Arquivo inválido — ignora silenciosamente
-    return roots
+
+    return trust_roots, all_certs
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -57,8 +84,11 @@ def parse_icp_brasil_oids(asn1_cert) -> dict:
         for name in san:
             if name.name != 'other_name':
                 continue
-            type_id = name.value['type_id'].native
-            val     = name.value['value'].native
+            try:
+                type_id = name.value['type_id'].native
+                val     = name.value['value'].native
+            except (AttributeError, KeyError, TypeError):
+                continue
             if not isinstance(val, str):
                 continue
 
@@ -74,7 +104,7 @@ def parse_icp_brasil_oids(asn1_cert) -> dict:
                 meta["cnpj"]             = val[0:14]
 
     except Exception as exc:
-        print(f"[validator] Aviso ao ler OIDs ICP-Brasil: {exc}")
+        logger.warning(f"[validator] Aviso ao ler OIDs ICP-Brasil: {exc}")
 
     return meta
 
@@ -104,11 +134,7 @@ def validate_icp_brasil(pdf_path: str, original_filename: str) -> dict:
     }
 
     # ── Verifica dependências ─────────────────────────────────────────────────
-    try:
-        from pyhanko.sign.validation import validate_pdf_signature
-        from pyhanko.pdf_utils.reader import PdfFileReader
-        from pyhanko_certvalidator import ValidationContext
-    except ImportError:
+    if not PYHANKO_AVAILABLE:
         result["erro"] = (
             "pyhanko não está instalado. "
             "Adicione pyhanko e pyhanko-certvalidator ao requirements.txt e reconstrua a imagem."
@@ -116,7 +142,7 @@ def validate_icp_brasil(pdf_path: str, original_filename: str) -> dict:
         return result
 
     # ── Verifica certificados ─────────────────────────────────────────────────
-    trust_roots = load_all_trust_roots()
+    trust_roots, all_certs = load_all_certs()
     if not trust_roots:
         result["erro"] = (
             "Certificados ICP-Brasil não encontrados em disco. "
@@ -126,10 +152,24 @@ def validate_icp_brasil(pdf_path: str, original_filename: str) -> dict:
         return result
 
     # ── Contexto de validação ─────────────────────────────────────────────────
+    # other_certs: inclui TODOS os certificados (intermediários + raízes).
+    # Isso permite ao pyhanko_certvalidator construir a cadeia de confiança
+    # dos emissores de LCR (CRL issuers), resolvendo o erro:
+    #   "The chain of trust for the CRL issuer could not be determined"
     vc = ValidationContext(
         trust_roots=trust_roots,
-        allow_fetching=True,          # Baixa LCRs/OCSP do SERPRO e Certisign
-        revocation_mode="soft-fail"   # Não bloqueia se a LCR estiver indisponível
+        other_certs=all_certs,          # Intermediários para resolver cadeias de LCR
+        allow_fetching=True,            # Baixa LCRs/OCSP do SERPRO e Certisign
+        revocation_mode="soft-fail"     # Não bloqueia se a LCR estiver indisponível
+    )
+
+    # ── Key Usage mais permissivo ─────────────────────────────────────────────
+    # Certificados ICP-Brasil podem ter apenas 'digital_signature' sem
+    # 'non_repudiation'. O pyhanko exige 'non_repudiation' por padrão.
+    # Relaxamos para aceitar qualquer um dos dois.
+    ku_settings = KeyUsageConstraints(
+        key_usage={'digital_signature', 'non_repudiation'},
+        match_all_key_usages=False      # Aceita se QUALQUER um estiver presente
     )
 
     # ── Valida assinaturas (API pyhanko 0.21+) ───────────────────────────────
@@ -147,11 +187,14 @@ def validate_icp_brasil(pdf_path: str, original_filename: str) -> dict:
             for emb_sig in embedded_sigs:
                 try:
                     status = validate_pdf_signature(
-                        emb_sig, signer_validation_context=vc
+                        emb_sig,
+                        signer_validation_context=vc,
+                        key_usage_settings=ku_settings,
+                        skip_diff=True   # Evita erro com certification signatures
                     )
                     sigs.append(status)
                 except Exception as sig_exc:
-                    print(f"[validator] Aviso ao validar assinatura individual: {sig_exc}")
+                    logger.warning(f"[validator] Aviso ao validar assinatura individual: {sig_exc}")
                     sigs.append(sig_exc)  # Preserva o erro para relatório
 
     except Exception as exc:
@@ -260,7 +303,7 @@ def validate_icp_brasil(pdf_path: str, original_filename: str) -> dict:
                 result["nao_conformidades"].append(nome)
 
         except Exception as exc:
-            print(f"[validator] Aviso ao processar assinatura: {exc}")
+            logger.warning(f"[validator] Aviso ao processar assinatura: {exc}")
             result["signatarios"].append({
                 "nome":     "Erro ao ler assinatura",
                 "conforme": False,
