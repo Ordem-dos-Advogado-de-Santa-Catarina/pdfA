@@ -9,8 +9,8 @@ worker_class = "gthread"
 workers  = 2
 threads  = 4
 
-# veraPDF JVM pode levar até 90 s em PDFs grandes
-timeout         = 120
+# veraPDF JVM pode levar até 120 s em PDFs grandes (até 150 MB)
+timeout         = 180
 graceful_timeout= 30
 keepalive       = 5
 

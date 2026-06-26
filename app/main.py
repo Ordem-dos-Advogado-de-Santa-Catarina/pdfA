@@ -4,7 +4,7 @@ import subprocess
 import json
 import concurrent.futures
 from flask import Flask, request, jsonify, Response
-from parser import parse_verapdf_output, extract_pdf_metadata, extract_pdfa_profile
+from parser import parse_verapdf_output, extract_pdf_metadata, extract_pdfa_profile, extract_pdfa_from_xmp
 
 app = Flask(__name__, static_folder='static', static_url_path='')
 
@@ -116,17 +116,24 @@ def validate_pdf():
 
     def generate():
         try:
-            # ── Passo 1: Metadados via pypdf (rápido) ────────────────────────
+            # ── Passo 1: Metadados via pypdf (rápido) + XMP PDF/A ────────────
             metadata = extract_pdf_metadata(temp_path)
+            pdfa_xmp = metadata.get("pdfa_xmp", {})
+
             yield json.dumps({
-                "step":               "metadata",
-                "nome":               orig_filename,
-                "versao_pdf":         metadata["versao_pdf"],
-                "ultima_modificacao": metadata["ultima_modificacao"],
-                "modificado_por":     metadata["modificado_por"],
-                "num_versoes":        metadata["num_versoes"],
-                "tem_assinatura":     metadata["tem_assinatura"],
-                "assinaturas":        metadata["assinaturas"]
+                "step":                 "metadata",
+                "nome":                 orig_filename,
+                "versao_pdf":           metadata["versao_pdf"],
+                "ultima_modificacao":   metadata["ultima_modificacao"],
+                "modificado_por":       metadata["modificado_por"],
+                "num_versoes":          metadata["num_versoes"],
+                "tem_assinatura":       metadata["tem_assinatura"],
+                "assinaturas":          metadata["assinaturas"],
+                # XMP: declaração de PDF/A embutida nos metadados
+                "pdfa_xmp_declarado":   pdfa_xmp.get("declarado", False),
+                "pdfa_xmp_perfil":      pdfa_xmp.get("perfil"),
+                "pdfa_xmp_parte":       pdfa_xmp.get("parte"),
+                "pdfa_xmp_conformidade": pdfa_xmp.get("conformidade"),
             }, ensure_ascii=False) + "\n"
 
             # ── Passo 2+3: veraPDF + ICP-Brasil em PARALELO ──────────────────
@@ -134,7 +141,6 @@ def validate_pdf():
                 future_verapdf = executor.submit(_run_verapdf, temp_path)
                 future_icp     = executor.submit(_run_icp_brasil, temp_path, orig_filename)
 
-                # Yield cada resultado assim que estiver pronto
                 for future in concurrent.futures.as_completed([future_verapdf, future_icp]):
                     try:
                         chunk = future.result()
@@ -161,7 +167,6 @@ def validate_pdf():
 
 
 if __name__ == '__main__':
-    # Baixa cadeias ICP-Brasil antes de subir (não fatal)
     try:
         from boot_certs import download_trust_anchors
         download_trust_anchors()

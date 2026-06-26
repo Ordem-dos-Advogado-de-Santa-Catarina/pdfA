@@ -109,6 +109,115 @@
             color: #aaa;
         }
 
+
+        /* ═══════════════════════════════════════════════════════
+           XMP / DECLARAÇÃO PDF/A — Badge separado
+        ═══════════════════════════════════════════════════════ */
+        .xmp-info-block {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            width: 100%;
+        }
+
+        .xmp-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+            transition: all 0.3s ease;
+        }
+
+        .xmp-badge.found {
+            background: rgba(0, 73, 143, 0.1);
+            color: var(--primary-color);
+            border: 1px solid rgba(0, 73, 143, 0.25);
+        }
+        body.dark-theme .xmp-badge.found {
+            background: rgba(30, 136, 229, 0.12);
+            color: #63b3ed;
+            border-color: rgba(30, 136, 229, 0.3);
+        }
+        .xmp-badge.not-found {
+            background: rgba(107, 114, 128, 0.08);
+            color: #9ca3af;
+            border: 1px solid rgba(107, 114, 128, 0.15);
+        }
+        .xmp-badge.vera-pass {
+            background: rgba(16, 185, 129, 0.1);
+            color: #059669;
+            border: 1px solid rgba(16, 185, 129, 0.25);
+        }
+        body.dark-theme .xmp-badge.vera-pass {
+            background: rgba(16, 185, 129, 0.13);
+            color: #34d399;
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+        .xmp-badge.vera-fail {
+            background: rgba(239, 68, 68, 0.1);
+            color: #dc2626;
+            border: 1px solid rgba(239, 68, 68, 0.25);
+        }
+        body.dark-theme .xmp-badge.vera-fail {
+            background: rgba(239, 68, 68, 0.13);
+            color: #f87171;
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+        .xmp-badge.vera-loading {
+            background: rgba(0, 73, 143, 0.06);
+            color: #888;
+            border: 1px dashed rgba(0, 73, 143, 0.2);
+        }
+
+        .xmp-explain {
+            font-size: 0.71rem;
+            color: #888;
+            line-height: 1.45;
+        }
+        body.dark-theme .xmp-explain { color: #999; }
+
+        .detail-item.pdfa-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .pdfa-sub-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .pdfa-sub-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #aaa;
+        }
+        body.dark-theme .pdfa-sub-label { color: #666; }
+
+        /* ── Status INDETERMINADO (warning amber) ─────────────── */
+        .iti-signer-card.desconhecido {
+            border-left-color: #f59e0b !important;
+            background: rgba(245, 158, 11, 0.04) !important;
+        }
+        body.dark-theme .iti-signer-card.desconhecido {
+            background: rgba(245, 158, 11, 0.06) !important;
+        }
+        .iti-signer-badge.indeterminado {
+            background: rgba(245, 158, 11, 0.12);
+            color: #d97706;
+        }
+        body.dark-theme .iti-signer-badge.indeterminado {
+            background: rgba(245, 158, 11, 0.16);
+            color: #fbbf24;
+        }
+
         #fileInput {
             display: none;
         }
@@ -1026,12 +1135,42 @@
                                 </span>
                                 <span class="detail-value" id="resPdfVersion">-</span>
                             </div>
-                            <div class="detail-item">
+                            <!-- PDF/A: grupo de dois sub-itens (XMP declarado + VeraPDF estrutural) -->
+                            <div class="detail-item pdfa-group">
                                 <span class="detail-label">
                                     <i class="fa-solid fa-tag" style="margin-right:4px;"></i>
-                                    Versão PDF/A
+                                    Informações PDF/A
                                 </span>
-                                <span class="detail-value" id="resPdfaProfile">-</span>
+                                <!-- Sub-item 1: Declaração XMP (como o Acrobat detecta) -->
+                                <div class="pdfa-sub-item">
+                                    <span class="pdfa-sub-label">
+                                        <i class="fa-brands fa-adobe" style="margin-right:3px;"></i>
+                                        Declaração nos Metadados (XMP)
+                                    </span>
+                                    <div class="xmp-info-block">
+                                        <span id="resXmpBadge" class="xmp-badge not-found">
+                                            <i class="fas fa-minus-circle fa-xs"></i>&nbsp;Não declarado
+                                        </span>
+                                        <span class="xmp-explain" id="resXmpExplain">
+                                            Etiqueta que o Adobe Acrobat usa para exibir a tarja azul de PDF/A.
+                                        </span>
+                                    </div>
+                                </div>
+                                <!-- Sub-item 2: Conformidade Estrutural (veraPDF ISO 19005) -->
+                                <div class="pdfa-sub-item">
+                                    <span class="pdfa-sub-label">
+                                        <i class="fa-solid fa-microscope" style="margin-right:3px;"></i>
+                                        Conformidade Estrutural (veraPDF)
+                                    </span>
+                                    <div class="xmp-info-block">
+                                        <span id="resPdfaProfile" class="xmp-badge vera-loading">
+                                            <i class="fas fa-circle-notch fa-spin fa-xs"></i>&nbsp;Analisando…
+                                        </span>
+                                        <span class="xmp-explain" id="resVeraPdfExplain">
+                                            Validação ISO&nbsp;19005 em andamento.
+                                        </span>
+                                    </div>
+                                </div>
                             </div>
                             <div class="detail-item">
                                 <span class="detail-label">
@@ -1125,6 +1264,7 @@
         const resFileName = document.getElementById('resFileName');
         const resPdfVersion = document.getElementById('resPdfVersion');
         const resPdfaProfile = document.getElementById('resPdfaProfile');
+        // resXmpBadge e resXmpExplain são criados inline no handleChunk (metadata step)
         const resLastMod = document.getElementById('resLastMod');
         const resAuthor = document.getElementById('resAuthor');
         const resRevisions = document.getElementById('resRevisions');
@@ -1174,8 +1314,8 @@
                 showError('Por favor, envie apenas arquivos em formato PDF.');
                 resetFileSelection(); return;
             }
-            if (file.size > 150 * 1024 * 1024) {
-                showError('Tamanho de arquivo excede o limite máximo permitido de 150 MB.');
+            if (file.size > 50 * 1024 * 1024) {
+                showError('Tamanho de arquivo excede o limite máximo permitido de 50 MB.');
                 resetFileSelection(); return;
             }
             selectedFile = file;
@@ -1222,7 +1362,11 @@
             resultHeader.className = 'result-status-card loading';
             resultStatusText.innerHTML = '<div class="sk" style="height:20px;width:150px;margin-top:5px;"></div>';
             resultStatusIcon.innerHTML = '<div class="sk" style="width:36px;height:36px;border-radius:50%;"></div>';
-            resPdfaProfile.innerHTML = '<div class="sk" style="height:14px;width:80px;"></div>';
+            resPdfaProfile.innerHTML = '';
+            resPdfaProfile.className = 'xmp-badge vera-loading';
+            resPdfaProfile.innerHTML = '<i class="fas fa-circle-notch fa-spin fa-xs"></i>&nbsp;Analisando…';
+            const xmpBadge = document.getElementById('resXmpBadge');
+            if (xmpBadge) { xmpBadge.className = 'xmp-badge not-found'; xmpBadge.innerHTML = '<i class="fas fa-circle-notch fa-spin fa-xs"></i>&nbsp;Aguardando...'; }
             itiContent.innerHTML = `
                 <div class="sk-iti-rows" style="display:flex;flex-direction:column;gap:10px;width:100%;">
                     <div class="sk sk-iti-row" style="height:54px;border-radius:8px;"></div>
@@ -1320,6 +1464,25 @@
                     resSignaturesList.appendChild(span);
                 }
 
+                /* Preenche XMP metadata imediatamente */
+                const resXmpBadge   = document.getElementById('resXmpBadge');
+                const resXmpExplain = document.getElementById('resXmpExplain');
+                if (resXmpBadge && resXmpExplain) {
+                    if (chunk.pdfa_xmp_declarado && chunk.pdfa_xmp_perfil) {
+                        resXmpBadge.className = 'xmp-badge found';
+                        resXmpBadge.innerHTML = `<i class="fas fa-check fa-xs"></i>&nbsp;${escapeHtml(chunk.pdfa_xmp_perfil)}`;
+                        resXmpExplain.textContent = 'Arquivo auto-declara conformidade PDF/A — é por isso que o Acrobat exibe a tarja azul.';
+                    } else if (chunk.pdfa_xmp_declarado) {
+                        resXmpBadge.className = 'xmp-badge found';
+                        resXmpBadge.innerHTML = '<i class="fas fa-check fa-xs"></i>&nbsp;Declarado (perfil não identificado)';
+                        resXmpExplain.textContent = 'Etiqueta XMP encontrada, mas o perfil específico não pôde ser extraído.';
+                    } else {
+                        resXmpBadge.className = 'xmp-badge not-found';
+                        resXmpBadge.innerHTML = '<i class="fas fa-minus-circle fa-xs"></i>&nbsp;Não declarado';
+                        resXmpExplain.textContent = 'Arquivo não possui etiqueta PDF/A no XMP — o Acrobat não mostrará tarja azul.';
+                    }
+                }
+
                 /* Status e ITI ainda em progresso */
                 itiContent.innerHTML = `
                     <div class="sk-iti-rows" style="display:flex;flex-direction:column;gap:10px;width:100%;">
@@ -1329,27 +1492,46 @@
                 `;
 
             } else if (chunk.step === 'verapdf') {
+                /* Card de status geral (resultado do veraPDF) */
                 if (chunk.pdf_a) {
                     resultHeader.className = 'result-status-card compliant';
                     resultStatusText.innerHTML = '<i class="fas fa-check-circle"></i> PDF/A CONFORME';
                     resultStatusIcon.innerHTML = '<i class="fas fa-check-circle"></i>';
                 } else {
                     resultHeader.className = 'result-status-card failed';
-                    resultStatusText.innerHTML = '<i class="fas fa-times-circle"></i> NÃO CONFORME';
+                    resultStatusText.innerHTML = '<i class="fas fa-times-circle"></i> NÃO CONFORME ESTRUTURALMENTE';
                     resultStatusIcon.innerHTML = '<i class="fas fa-times-circle"></i>';
                 }
 
-                if (chunk.pdfa_perfil) {
-                    resPdfaProfile.innerHTML = `<i class="fas fa-tag" style="margin-right:4px;color:var(--primary-color)"></i>${escapeHtml(chunk.pdfa_perfil)}`;
-                } else {
-                    resPdfaProfile.textContent = 'Não detectado';
+                /* Badge de conformidade estrutural (veraPDF ISO 19005) */
+                const veraBadge   = document.getElementById('resPdfaProfile');
+                const veraExplain = document.getElementById('resVeraPdfExplain');
+                if (veraBadge) {
+                    if (chunk.pdf_a) {
+                        veraBadge.className = 'xmp-badge vera-pass';
+                        veraBadge.innerHTML = `<i class="fas fa-check-circle fa-xs"></i>&nbsp;${escapeHtml(chunk.pdfa_perfil || 'Conforme')}`;
+                        if (veraExplain) veraExplain.textContent = 'Estrutura do arquivo passou na validação ISO 19005 (fontes embutidas, perfis ICC, sem transparências inválidas, etc.).';
+                    } else {
+                        veraBadge.className = 'xmp-badge vera-fail';
+                        const label = chunk.pdfa_perfil
+                            ? `Não conforme (${escapeHtml(chunk.pdfa_perfil)})`
+                            : 'Não conforme';
+                        veraBadge.innerHTML = `<i class="fas fa-times-circle fa-xs"></i>&nbsp;${label}`;
+                        if (veraExplain) veraExplain.textContent = 'Falha estrutural detectada pelo veraPDF (ex.: fontes não embutidas, cor sem perfil ICC, JS inválido, etc.).';
+                    }
                 }
 
             } else if (chunk.step === 'verapdf_error') {
                 resultHeader.className = 'result-status-card failed';
                 resultStatusText.innerHTML = '<i class="fas fa-exclamation-triangle"></i> ERRO VERAPDF';
                 resultStatusIcon.innerHTML = '<i class="fas fa-exclamation-triangle"></i>';
-                resPdfaProfile.textContent = 'Erro de validação';
+                const veraBadgeErr = document.getElementById('resPdfaProfile');
+                if (veraBadgeErr) {
+                    veraBadgeErr.className = 'xmp-badge vera-fail';
+                    veraBadgeErr.innerHTML = '<i class="fas fa-exclamation-triangle fa-xs"></i>&nbsp;Erro de validação';
+                }
+                const veraExpErr = document.getElementById('resVeraPdfExplain');
+                if (veraExpErr) veraExpErr.textContent = chunk.error || 'Erro ao executar veraPDF.';
                 showError(chunk.error);
 
             } else if (chunk.step === 'iti') {
@@ -1418,8 +1600,8 @@
                 card.className = `iti-signer-card ${classe}`;
 
                 const badgeIcon = sig.conforme === true ? 'fa-circle-check' : sig.conforme === false ? 'fa-circle-xmark' : 'fa-circle-question';
-                const badgeLabel = sig.conforme === true ? 'VÁLIDO' : sig.conforme === false ? 'NÃO VÁLIDO' : 'DESCONHECIDO';
-                const badgeCls = sig.conforme === true ? 'conforme' : sig.conforme === false ? 'nao-conforme' : '';
+                const badgeLabel = sig.conforme === true ? 'VÁLIDO' : sig.conforme === false ? 'NÃO VÁLIDO' : 'INDETERMINADO';
+                const badgeCls   = sig.conforme === true ? 'conforme' : sig.conforme === false ? 'nao-conforme' : 'indeterminado';
 
                 /* Linha de metadados do signatário */
                 const metas = [];

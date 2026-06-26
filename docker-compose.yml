@@ -1,20 +1,18 @@
-version: "3.9"
-
 services:
-  pdfa:
+  pdfa-validator:
     build: .
-    container_name: pdfa
+    container_name: pdfa-validator
     ports:
       - "3155:3155"
+    restart: unless-stopped
     deploy:
       resources:
         limits:
-          cpus: "0.5"
-          memory: 1G     # JVM do verapdf precisa de mais memória para PDFs grandes (até 150 MB)
-    restart: unless-stopped
-    tmpfs:
-      - /tmp # uploads ficam apenas em memória/tmpfs, sem disco persistente
+          cpus: "2.0"
+          memory: 1024M
     environment:
       - FLASK_ENV=production
-      - VERAPDF_TIMEOUT=120     # Timeout do veraPDF em segundos
-      - MAX_UPLOAD_MB=150       # Limite de upload em MB
+      - MAX_UPLOAD_MB=150
+      - VERAPDF_TIMEOUT=120
+    tmpfs:
+      - /tmp:size=256m,mode=1777

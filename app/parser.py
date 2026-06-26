@@ -29,29 +29,139 @@ def extract_pdfa_profile(verapdf_stdout: str) -> str | None:
     if not verapdf_stdout:
         return None
 
-    # Padrão 1: "PDF/A-1b", "PDF/A-2a", "PDF/A-4" (formato mais comum)
     m = re.search(r'PDF/A[-\s]?(\d+)([a-zA-Z]?)', verapdf_stdout, re.IGNORECASE)
     if m:
         num   = m.group(1)
         level = m.group(2).lower() if m.group(2) else ''
         return f"PDF/A-{num}{level}"
 
-    # Padrão 2: "PDFA_1_B" (versão legacy do veraPDF)
     m = re.search(r'PDFA_(\d+)_([A-Za-z])', verapdf_stdout, re.IGNORECASE)
     if m:
         return f"PDF/A-{m.group(1)}{m.group(2).lower()}"
 
-    # Padrão 3: "pdfa-1-b" (formato com hífens)
     m = re.search(r'pdfa-(\d+)-([a-z])', verapdf_stdout, re.IGNORECASE)
     if m:
         return f"PDF/A-{m.group(1)}{m.group(2).lower()}"
 
-    # Padrão 4: apenas o número de parte: "Part: 1, Level: b"
     m = re.search(r'[Pp]art[:\s]+(\d+)[,;\s]+[Ll]evel[:\s]+([a-zA-Z])', verapdf_stdout)
     if m:
         return f"PDF/A-{m.group(1)}{m.group(2).lower()}"
 
     return None
+
+
+def extract_pdfa_from_xmp(filepath: str) -> dict:
+    """
+    Lê os metadados XMP do PDF para identificar a declaração de PDF/A.
+    Extrai pdfaid:part e pdfaid:conformance do namespace
+    http://www.aiim.org/pdfa/ns/id/
+
+    Retorna dict com:
+      - declarado (bool): True se a etiqueta PDF/A existe no XMP
+      - perfil (str|None): ex. "PDF/A-1b", "PDF/A-2a" — None se não declarado
+      - parte (str|None): "1", "2", "3", "4"
+      - conformidade (str|None): "a", "b", "u"
+    """
+    result = {
+        "declarado": False,
+        "perfil": None,
+        "parte": None,
+        "conformidade": None,
+    }
+
+    if not os.path.exists(filepath):
+        return result
+
+    try:
+        reader = PdfReader(filepath)
+        xmp = reader.xmp_metadata
+        if xmp is None:
+            return result
+
+        # Tenta acesso via pypdf XmpInformation
+        parte = None
+        conformidade = None
+
+        # Namespace URI do PDF/A
+        PDFA_NS = "http://www.aiim.org/pdfa/ns/id/"
+
+        try:
+            # pypdf expõe como dicionário de prefixes
+            dc = xmp.dc_format  # testa se há XMP
+        except Exception:
+            pass
+
+        # Tenta ler diretamente do XML bruto
+        try:
+            raw_xmp = xmp.get_element(
+                "http://www.aiim.org/pdfa/ns/id/", "part"
+            )
+            if raw_xmp is not None:
+                parte = str(raw_xmp).strip()
+        except Exception:
+            pass
+
+        try:
+            raw_conf = xmp.get_element(
+                "http://www.aiim.org/pdfa/ns/id/", "conformance"
+            )
+            if raw_conf is not None:
+                conformidade = str(raw_conf).strip().lower()
+        except Exception:
+            pass
+
+        # Fallback: parsing regex no XML bruto
+        if parte is None or conformidade is None:
+            try:
+                # Acessa o conteúdo XML bruto do XMP
+                xmp_str = ""
+                if hasattr(xmp, "_get_xml_element"):
+                    xmp_str = str(xmp._get_xml_element())
+                elif hasattr(xmp, "rdfRoot"):
+                    xmp_str = str(xmp.rdfRoot)
+                else:
+                    # Lê diretamente do stream do PDF
+                    reader2 = PdfReader(filepath)
+                    catalog = reader2.trailer.get("/Root", {})
+                    metadata_ref = catalog.get("/Metadata")
+                    if metadata_ref:
+                        metadata_obj = metadata_ref.get_object()
+                        xmp_str = metadata_obj.get_data().decode("utf-8", errors="replace")
+
+                if xmp_str:
+                    if parte is None:
+                        m = re.search(
+                            r'pdfaid:part[>\s"\'=]+(\d+)',
+                            xmp_str, re.IGNORECASE
+                        )
+                        if not m:
+                            m = re.search(r'<pdfaid:part>(\d+)</pdfaid:part>', xmp_str)
+                        if m:
+                            parte = m.group(1).strip()
+
+                    if conformidade is None:
+                        m = re.search(
+                            r'pdfaid:conformance[>\s"\'=]+([A-Za-z])',
+                            xmp_str, re.IGNORECASE
+                        )
+                        if not m:
+                            m = re.search(r'<pdfaid:conformance>([A-Za-z])</pdfaid:conformance>', xmp_str)
+                        if m:
+                            conformidade = m.group(1).strip().lower()
+            except Exception:
+                pass
+
+        if parte:
+            result["declarado"] = True
+            result["parte"] = parte
+            result["conformidade"] = conformidade or ""
+            conf_label = conformidade.upper() if conformidade else ""
+            result["perfil"] = f"PDF/A-{parte}{conf_label}" if conf_label else f"PDF/A-{parte}"
+
+    except Exception as e:
+        print(f"[Parser] Erro ao extrair XMP PDF/A: {e}")
+
+    return result
 
 
 def extract_pdf_metadata(filepath: str) -> dict:
@@ -61,7 +171,13 @@ def extract_pdf_metadata(filepath: str) -> dict:
         "modificado_por": "Desconhecido",
         "num_versoes": 1,
         "tem_assinatura": False,
-        "assinaturas": []
+        "assinaturas": [],
+        "pdfa_xmp": {
+            "declarado": False,
+            "perfil": None,
+            "parte": None,
+            "conformidade": None,
+        }
     }
 
     if not os.path.exists(filepath):
@@ -121,6 +237,12 @@ def extract_pdf_metadata(filepath: str) -> dict:
     except Exception as e:
         print(f"[Parser] Erro ao extrair metadados via pypdf: {e}")
 
+    # Extrai XMP PDF/A
+    try:
+        metadata["pdfa_xmp"] = extract_pdfa_from_xmp(filepath)
+    except Exception as e:
+        print(f"[Parser] Erro ao extrair XMP PDF/A: {e}")
+
     return metadata
 
 
@@ -131,15 +253,13 @@ def parse_verapdf_output(verapdf_stdout: str, filepath: str, filename: str) -> d
     elif "compliant=\"true\"" in verapdf_stdout or "isCompliant: true" in verapdf_stdout:
         is_compliant = True
 
-    # Perfil PDF/A detectado
     pdfa_profile = extract_pdfa_profile(verapdf_stdout)
-
     metadata = extract_pdf_metadata(filepath)
 
     return {
         "nome": filename,
         "pdf_a": is_compliant,
-        "pdfa_perfil": pdfa_profile,          # ex: "PDF/A-1b", "PDF/A-2a", None
+        "pdfa_perfil": pdfa_profile,
         "versao_pdf": metadata["versao_pdf"],
         "ultima_modificacao": metadata["ultima_modificacao"],
         "modificado_por": metadata["modificado_por"],
