@@ -14,5 +14,6 @@ services:
       - FLASK_ENV=production
       - MAX_UPLOAD_MB=150
       - VERAPDF_TIMEOUT=120
+      - JAVA_OPTS=-Xmx768m
     tmpfs:
       - /tmp:size=256m,mode=1777

@@ -29,7 +29,7 @@ def _run_verapdf(temp_path):
     """Executa veraPDF e retorna o chunk JSON correspondente."""
     try:
         result_vera = subprocess.run(
-            ["verapdf", "--format", "text", temp_path],
+            ["verapdf", "--format", "text", "--maxfailures", "1", temp_path],
             capture_output=True, text=True, timeout=VERAPDF_TIMEOUT
         )
         stdout       = result_vera.stdout
@@ -138,10 +138,23 @@ def validate_pdf():
 
             # ── Passo 2+3: veraPDF + ICP-Brasil em PARALELO ──────────────────
             with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
-                future_verapdf = executor.submit(_run_verapdf, temp_path)
-                future_icp     = executor.submit(_run_icp_brasil, temp_path, orig_filename)
+                futures = []
+                if pdfa_xmp.get("declarado", False):
+                    future_verapdf = executor.submit(_run_verapdf, temp_path)
+                    futures.append(future_verapdf)
+                else:
+                    # Envia o resultado do veraPDF negativo instantaneamente
+                    yield json.dumps({
+                        "step":        "verapdf",
+                        "pdf_a":       False,
+                        "pdfa_perfil": None,
+                        "nao_declarado": True
+                    }, ensure_ascii=False) + "\n"
 
-                for future in concurrent.futures.as_completed([future_verapdf, future_icp]):
+                future_icp = executor.submit(_run_icp_brasil, temp_path, orig_filename)
+                futures.append(future_icp)
+
+                for future in concurrent.futures.as_completed(futures):
                     try:
                         chunk = future.result()
                         yield json.dumps(chunk, ensure_ascii=False) + "\n"

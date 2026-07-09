@@ -137,36 +137,43 @@
             color: var(--primary-color);
             border: 1px solid rgba(0, 73, 143, 0.25);
         }
+
         body.dark-theme .xmp-badge.found {
             background: rgba(30, 136, 229, 0.12);
             color: #63b3ed;
             border-color: rgba(30, 136, 229, 0.3);
         }
+
         .xmp-badge.not-found {
             background: rgba(107, 114, 128, 0.08);
             color: #9ca3af;
             border: 1px solid rgba(107, 114, 128, 0.15);
         }
+
         .xmp-badge.vera-pass {
             background: rgba(16, 185, 129, 0.1);
             color: #059669;
             border: 1px solid rgba(16, 185, 129, 0.25);
         }
+
         body.dark-theme .xmp-badge.vera-pass {
             background: rgba(16, 185, 129, 0.13);
             color: #34d399;
             border-color: rgba(16, 185, 129, 0.3);
         }
+
         .xmp-badge.vera-fail {
             background: rgba(239, 68, 68, 0.1);
             color: #dc2626;
             border: 1px solid rgba(239, 68, 68, 0.25);
         }
+
         body.dark-theme .xmp-badge.vera-fail {
             background: rgba(239, 68, 68, 0.13);
             color: #f87171;
             border-color: rgba(239, 68, 68, 0.3);
         }
+
         .xmp-badge.vera-loading {
             background: rgba(0, 73, 143, 0.06);
             color: #888;
@@ -178,7 +185,10 @@
             color: #888;
             line-height: 1.45;
         }
-        body.dark-theme .xmp-explain { color: #999; }
+
+        body.dark-theme .xmp-explain {
+            color: #999;
+        }
 
         .detail-item.pdfa-group {
             display: flex;
@@ -199,20 +209,26 @@
             letter-spacing: 0.06em;
             color: #aaa;
         }
-        body.dark-theme .pdfa-sub-label { color: #666; }
+
+        body.dark-theme .pdfa-sub-label {
+            color: #666;
+        }
 
         /* ── Status INDETERMINADO (warning amber) ─────────────── */
         .iti-signer-card.desconhecido {
             border-left-color: #f59e0b !important;
             background: rgba(245, 158, 11, 0.04) !important;
         }
+
         body.dark-theme .iti-signer-card.desconhecido {
             background: rgba(245, 158, 11, 0.06) !important;
         }
+
         .iti-signer-badge.indeterminado {
             background: rgba(245, 158, 11, 0.12);
             color: #d97706;
         }
+
         body.dark-theme .iti-signer-badge.indeterminado {
             background: rgba(245, 158, 11, 0.16);
             color: #fbbf24;
@@ -738,6 +754,182 @@
         /* ═══════════════════════════════════════════════════════
            SEÇÃO ITI / ICP-BRASIL
         ═══════════════════════════════════════════════════════ */
+
+        /* ── ICP-Brasil: Dropdown details/summary ────────────────── */
+        .iti-signer-details {
+            border-radius: 8px;
+            overflow: hidden;
+            transition: all 0.2s ease;
+            margin-bottom: 0;
+        }
+
+        .iti-signer-details summary {
+            list-style: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 16px;
+            user-select: none;
+        }
+
+        .iti-signer-details summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .iti-signer-details summary::marker {
+            display: none;
+        }
+
+        .iti-signer-details summary:hover {
+            filter: brightness(0.97);
+        }
+
+        body.dark-theme .iti-signer-details summary:hover {
+            filter: brightness(1.1);
+        }
+
+        .iti-summary-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .iti-summary-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .iti-chevron {
+            font-size: 0.75rem;
+            color: #aaa;
+            transition: transform 0.2s ease;
+        }
+
+        .iti-signer-details[open] .iti-chevron {
+            transform: rotate(180deg);
+        }
+
+        .iti-signer-body {
+            padding: 0 16px 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            border-top: 1px solid rgba(0, 0, 0, 0.06);
+            padding-top: 10px;
+        }
+
+        body.dark-theme .iti-signer-body {
+            border-top-color: rgba(255, 255, 255, 0.06);
+        }
+
+        .iti-body-meta {
+            font-size: 0.8rem;
+            color: #666;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 12px;
+        }
+
+        body.dark-theme .iti-body-meta {
+            color: #999;
+        }
+
+        .iti-body-meta span {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .iti-body-detalhe {
+            font-size: 0.78rem;
+            color: #777;
+            line-height: 1.5;
+        }
+
+        body.dark-theme .iti-body-detalhe {
+            color: #888;
+        }
+
+        .iti-signer-details.conforme {
+            background: rgba(16, 185, 129, 0.06);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .iti-signer-details.nao-conforme {
+            background: rgba(239, 68, 68, 0.06);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .iti-signer-details.desconhecido {
+            background: rgba(245, 158, 11, 0.05);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        body.dark-theme .iti-signer-details.conforme {
+            background: rgba(16, 185, 129, 0.08);
+            border-color: rgba(16, 185, 129, 0.25);
+        }
+
+        body.dark-theme .iti-signer-details.nao-conforme {
+            background: rgba(239, 68, 68, 0.08);
+            border-color: rgba(239, 68, 68, 0.25);
+        }
+
+        body.dark-theme .iti-signer-details.desconhecido {
+            background: rgba(245, 158, 11, 0.07);
+            border-color: rgba(245, 158, 11, 0.25);
+        }
+
+
+        /* ── Badge "cert. vencido" (âmbar, no summary) ─────────── */
+        .iti-badge-vencido {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 20px;
+            background: rgba(245, 158, 11, 0.12);
+            color: #b45309;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            white-space: nowrap;
+        }
+
+        body.dark-theme .iti-badge-vencido {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+            border-color: rgba(245, 158, 11, 0.4);
+        }
+
+        /* ── Badge "TSA" (azul discreto, na linha de metas) ─────── */
+        .iti-tsa-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 20px;
+            background: rgba(99, 102, 241, 0.1);
+            color: #4f46e5;
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            white-space: nowrap;
+            cursor: default;
+        }
+
+        body.dark-theme .iti-tsa-badge {
+            background: rgba(99, 102, 241, 0.15);
+            color: #818cf8;
+            border-color: rgba(99, 102, 241, 0.35);
+        }
+
         .iti-section {
             background: rgba(0, 73, 143, 0.03);
             border: 1px solid rgba(0, 73, 143, 0.12);
@@ -944,10 +1136,41 @@
                 transform: rotate(360deg);
             }
         }
+
+        /* Drag & Drop Global Overlay */
+        #dragOverlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 73, 143, 0.85);
+            z-index: 9999;
+            color: white;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            backdrop-filter: blur(8px);
+            transition: all 0.3s ease;
+        }
+
+        body.dark-theme #dragOverlay {
+            background: rgba(10, 25, 47, 0.88);
+        }
     </style>
 </head>
 
 <body>
+    <!-- Overlay global de arrastar e soltar -->
+    <div id="dragOverlay">
+        <i class="fas fa-file-arrow-up" style="font-size: 5rem;"></i>
+        <span
+            style="font-family: var(--font-title); font-size: 2rem; font-weight: bold; text-align: center; padding: 0 20px;">
+            Solte o PDF em qualquer lugar para validar
+        </span>
+    </div>
 
     <!-- ══════════════════════════════════════════════════════
          HEADER — mantido exatamente como o usuário deixou
@@ -1151,9 +1374,6 @@
                                         <span id="resXmpBadge" class="xmp-badge not-found">
                                             <i class="fas fa-minus-circle fa-xs"></i>&nbsp;Não declarado
                                         </span>
-                                        <span class="xmp-explain" id="resXmpExplain">
-                                            Etiqueta que o Adobe Acrobat usa para exibir a tarja azul de PDF/A.
-                                        </span>
                                     </div>
                                 </div>
                                 <!-- Sub-item 2: Conformidade Estrutural (veraPDF ISO 19005) -->
@@ -1165,9 +1385,6 @@
                                     <div class="xmp-info-block">
                                         <span id="resPdfaProfile" class="xmp-badge vera-loading">
                                             <i class="fas fa-circle-notch fa-spin fa-xs"></i>&nbsp;Analisando…
-                                        </span>
-                                        <span class="xmp-explain" id="resVeraPdfExplain">
-                                            Validação ISO&nbsp;19005 em andamento.
                                         </span>
                                     </div>
                                 </div>
@@ -1264,7 +1481,6 @@
         const resFileName = document.getElementById('resFileName');
         const resPdfVersion = document.getElementById('resPdfVersion');
         const resPdfaProfile = document.getElementById('resPdfaProfile');
-        // resXmpBadge e resXmpExplain são criados inline no handleChunk (metadata step)
         const resLastMod = document.getElementById('resLastMod');
         const resAuthor = document.getElementById('resAuthor');
         const resRevisions = document.getElementById('resRevisions');
@@ -1274,17 +1490,45 @@
         const itiFooterNote = document.getElementById('itiFooterNote');
 
         let selectedFile = null;
+        let dragCounter = 0;
 
-        /* ── Drag & Drop ──────────────────────────────────────── */
-        ['dragenter', 'dragover'].forEach(ev => {
-            dropzone.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); dropzone.classList.add('dragover'); }, false);
+        /* ── Drag & Drop Global ───────────────────────────────── */
+        window.addEventListener('dragenter', e => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (e.dataTransfer && e.dataTransfer.types.includes('Files')) {
+                dragCounter++;
+                document.getElementById('dragOverlay').style.display = 'flex';
+            }
         });
-        ['dragleave', 'drop'].forEach(ev => {
-            dropzone.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); dropzone.classList.remove('dragover'); }, false);
+
+        window.addEventListener('dragover', e => {
+            e.preventDefault();
+            e.stopPropagation();
         });
-        dropzone.addEventListener('drop', e => { if (e.dataTransfer.files.length > 0) handleFileSelect(e.dataTransfer.files[0]); });
+
+        window.addEventListener('dragleave', e => {
+            e.preventDefault();
+            e.stopPropagation();
+            dragCounter--;
+            if (dragCounter <= 0) {
+                dragCounter = 0;
+                document.getElementById('dragOverlay').style.display = 'none';
+            }
+        });
+
+        window.addEventListener('drop', e => {
+            e.preventDefault();
+            e.stopPropagation();
+            dragCounter = 0;
+            document.getElementById('dragOverlay').style.display = 'none';
+            if (e.dataTransfer.files.length > 0) {
+                handleFileSelect(e.dataTransfer.files[0], true);
+            }
+        });
+
         dropzone.addEventListener('click', () => fileInput.click());
-        fileInput.addEventListener('change', e => { if (e.target.files.length > 0) handleFileSelect(e.target.files[0]); });
+        fileInput.addEventListener('change', e => { if (e.target.files.length > 0) handleFileSelect(e.target.files[0], true); });
         removeFileBtn.addEventListener('click', e => { e.stopPropagation(); resetFileSelection(); });
 
         /* ── Helpers ──────────────────────────────────────────── */
@@ -1309,7 +1553,7 @@
                     </div>`;
         }
 
-        function handleFileSelect(file) {
+        function handleFileSelect(file, autoSubmit = false) {
             if (file.type !== 'application/pdf' && !file.name.endsWith('.pdf')) {
                 showError('Por favor, envie apenas arquivos em formato PDF.');
                 resetFileSelection(); return;
@@ -1326,6 +1570,10 @@
             validateBtn.disabled = false;
             hideError();
             hidePanels();
+
+            if (autoSubmit) {
+                startValidation();
+            }
         }
 
         function resetFileSelection() {
@@ -1346,7 +1594,7 @@
         }
 
         /* ── Botão Validar — Streaming incremental ────────────── */
-        validateBtn.addEventListener('click', () => {
+        function startValidation() {
             if (!selectedFile) return;
 
             hideError();
@@ -1425,7 +1673,9 @@
                     showError(error.message);
                     validateBtn.disabled = false;
                 });
-        });
+        }
+
+        validateBtn.addEventListener('click', startValidation);
 
         /* ── Processa cada chunk do stream NDJSON ─────────────── */
         function handleChunk(chunk) {
@@ -1465,21 +1715,17 @@
                 }
 
                 /* Preenche XMP metadata imediatamente */
-                const resXmpBadge   = document.getElementById('resXmpBadge');
-                const resXmpExplain = document.getElementById('resXmpExplain');
-                if (resXmpBadge && resXmpExplain) {
+                const resXmpBadge = document.getElementById('resXmpBadge');
+                if (resXmpBadge) {
                     if (chunk.pdfa_xmp_declarado && chunk.pdfa_xmp_perfil) {
                         resXmpBadge.className = 'xmp-badge found';
                         resXmpBadge.innerHTML = `<i class="fas fa-check fa-xs"></i>&nbsp;${escapeHtml(chunk.pdfa_xmp_perfil)}`;
-                        resXmpExplain.textContent = 'Arquivo auto-declara conformidade PDF/A — é por isso que o Acrobat exibe a tarja azul.';
                     } else if (chunk.pdfa_xmp_declarado) {
                         resXmpBadge.className = 'xmp-badge found';
                         resXmpBadge.innerHTML = '<i class="fas fa-check fa-xs"></i>&nbsp;Declarado (perfil não identificado)';
-                        resXmpExplain.textContent = 'Etiqueta XMP encontrada, mas o perfil específico não pôde ser extraído.';
                     } else {
                         resXmpBadge.className = 'xmp-badge not-found';
                         resXmpBadge.innerHTML = '<i class="fas fa-minus-circle fa-xs"></i>&nbsp;Não declarado';
-                        resXmpExplain.textContent = 'Arquivo não possui etiqueta PDF/A no XMP — o Acrobat não mostrará tarja azul.';
                     }
                 }
 
@@ -1499,25 +1745,30 @@
                     resultStatusIcon.innerHTML = '<i class="fas fa-check-circle"></i>';
                 } else {
                     resultHeader.className = 'result-status-card failed';
-                    resultStatusText.innerHTML = '<i class="fas fa-times-circle"></i> NÃO CONFORME ESTRUTURALMENTE';
+                    if (chunk.nao_declarado) {
+                        resultStatusText.innerHTML = '<i class="fas fa-times-circle"></i> NÃO DECLARA PDF/A';
+                    } else {
+                        resultStatusText.innerHTML = '<i class="fas fa-times-circle"></i> NÃO CONFORME ESTRUTURALMENTE';
+                    }
                     resultStatusIcon.innerHTML = '<i class="fas fa-times-circle"></i>';
                 }
 
                 /* Badge de conformidade estrutural (veraPDF ISO 19005) */
-                const veraBadge   = document.getElementById('resPdfaProfile');
-                const veraExplain = document.getElementById('resVeraPdfExplain');
+                const veraBadge = document.getElementById('resPdfaProfile');
                 if (veraBadge) {
                     if (chunk.pdf_a) {
                         veraBadge.className = 'xmp-badge vera-pass';
                         veraBadge.innerHTML = `<i class="fas fa-check-circle fa-xs"></i>&nbsp;${escapeHtml(chunk.pdfa_perfil || 'Conforme')}`;
-                        if (veraExplain) veraExplain.textContent = 'Estrutura do arquivo passou na validação ISO 19005 (fontes embutidas, perfis ICC, sem transparências inválidas, etc.).';
                     } else {
                         veraBadge.className = 'xmp-badge vera-fail';
-                        const label = chunk.pdfa_perfil
-                            ? `Não conforme (${escapeHtml(chunk.pdfa_perfil)})`
-                            : 'Não conforme';
-                        veraBadge.innerHTML = `<i class="fas fa-times-circle fa-xs"></i>&nbsp;${label}`;
-                        if (veraExplain) veraExplain.textContent = 'Falha estrutural detectada pelo veraPDF (ex.: fontes não embutidas, cor sem perfil ICC, JS inválido, etc.).';
+                        if (chunk.nao_declarado) {
+                            veraBadge.innerHTML = `<i class="fas fa-times-circle fa-xs"></i>&nbsp;Não se declara PDF/A`;
+                        } else {
+                            const label = chunk.pdfa_perfil
+                                ? `Não conforme (${escapeHtml(chunk.pdfa_perfil)})`
+                                : 'Não conforme';
+                            veraBadge.innerHTML = `<i class="fas fa-times-circle fa-xs"></i>&nbsp;${label}`;
+                        }
                     }
                 }
 
@@ -1530,8 +1781,6 @@
                     veraBadgeErr.className = 'xmp-badge vera-fail';
                     veraBadgeErr.innerHTML = '<i class="fas fa-exclamation-triangle fa-xs"></i>&nbsp;Erro de validação';
                 }
-                const veraExpErr = document.getElementById('resVeraPdfExplain');
-                if (veraExpErr) veraExpErr.textContent = chunk.error || 'Erro ao executar veraPDF.';
                 showError(chunk.error);
 
             } else if (chunk.step === 'iti') {
@@ -1595,43 +1844,75 @@
             list.className = 'iti-signers-list';
 
             iti.signatarios.forEach(sig => {
-                const card = document.createElement('div');
                 const classe = sig.conforme === true ? 'conforme' : sig.conforme === false ? 'nao-conforme' : 'desconhecido';
-                card.className = `iti-signer-card ${classe}`;
-
                 const badgeIcon = sig.conforme === true ? 'fa-circle-check' : sig.conforme === false ? 'fa-circle-xmark' : 'fa-circle-question';
+                const badgeCls = sig.conforme === true ? 'conforme' : sig.conforme === false ? 'nao-conforme' : 'indeterminado';
                 const badgeLabel = sig.conforme === true ? 'VÁLIDO' : sig.conforme === false ? 'NÃO VÁLIDO' : 'INDETERMINADO';
-                const badgeCls   = sig.conforme === true ? 'conforme' : sig.conforme === false ? 'nao-conforme' : 'indeterminado';
 
-                /* Linha de metadados do signatário */
+                /* Badge extra: cert. vencido (só quando VÁLIDO na época) */
+                const certVencidoHTML = (sig.conforme === true && sig.cert_expirado)
+                    ? `<span class="iti-badge-vencido" title="Certificado vencido após a assinatura">
+                           <i class="fas fa-clock-rotate-left fa-xs"></i> cert. vencido
+                       </span>`
+                    : '';
+
+                /* Metadados detalhados */
                 const metas = [];
-                if (sig.tipo_certificado) metas.push(`<i class="fas fa-id-card fa-xs"></i> ${escapeHtml(sig.tipo_certificado)}`);
-                if (sig.cpf) metas.push(`CPF: ${escapeHtml(sig.cpf)}`);
-                if (sig.cnpj) metas.push(`CNPJ: ${escapeHtml(sig.cnpj)}`);
-                if (sig.data_nascimento) metas.push(`Nasc.: ${escapeHtml(sig.data_nascimento)}`);
-                if (sig.data_hora) metas.push(`<i class="fas fa-clock fa-xs"></i> ${escapeHtml(sig.data_hora)}`);
-                if (iti.formato) metas.push(`${escapeHtml(iti.formato)}`);
+                if (sig.tipo_certificado || sig.autoridade_certificadora) {
+                    const tipoLabel = sig.tipo_certificado ? escapeHtml(sig.tipo_certificado) : '';
+                    const acLabel = sig.autoridade_certificadora ? ` · ${escapeHtml(sig.autoridade_certificadora)}` : '';
+                    metas.push(`<span><i class="fas fa-id-card fa-xs"></i> ${tipoLabel}${acLabel}</span>`);
+                }
+                if (sig.cpf) metas.push(`<span><i class="fas fa-fingerprint fa-xs"></i> CPF: ${escapeHtml(sig.cpf)}</span>`);
+                if (sig.cnpj) metas.push(`<span><i class="fas fa-building fa-xs"></i> CNPJ: ${escapeHtml(sig.cnpj)}</span>`);
+                if (sig.data_nascimento) metas.push(`<span>Nasc.: ${escapeHtml(sig.data_nascimento)}</span>`);
+                if (sig.data_hora) metas.push(`<span><i class="fas fa-clock fa-xs"></i> ${escapeHtml(sig.data_hora)}</span>`);
+                if (iti.formato) metas.push(`<span><i class="fas fa-file-signature fa-xs"></i> ${escapeHtml(iti.formato)}</span>`);
 
-                /* Alerta de integridade */
+                /* TSA badge — aparece na linha de metas se tiver carimbo */
+                const tsaMetaHTML = sig.tem_tsa
+                    ? (() => {
+                        const tsaTitle = sig.tsa_emissor
+                            ? `Carimbo de tempo TSA · ${sig.tsa_emissor}${sig.data_hora_tsa ? ' · ' + sig.data_hora_tsa : ''}`
+                            : `Carimbo de tempo TSA${sig.data_hora_tsa ? ' · ' + sig.data_hora_tsa : ''}`;
+                        return `<span class="iti-tsa-badge" title="${escapeHtml(tsaTitle)}">
+                              <i class="fas fa-stamp fa-xs"></i> TSA
+                          </span>`;
+                    })()
+                    : '';
+
                 const integridadeHTML = sig.documento_alterado
-                    ? `<span style="font-size:.78rem;color:#ef4444;display:flex;align-items:center;gap:4px;margin-top:4px;">
+                    ? `<span style="font-size:.78rem;color:#ef4444;display:flex;align-items:center;gap:4px;">
                            <i class="fas fa-triangle-exclamation"></i> Documento modificado após esta assinatura
                        </span>`
                     : '';
 
-                card.innerHTML = `
-                    <div class="iti-signer-info">
-                        <span class="iti-signer-name">
-                            <i class="fas fa-signature" style="color:var(--secondary-color)"></i>
-                            ${escapeHtml(sig.nome)}
-                        </span>
-                        ${metas.length ? `<span class="iti-signer-meta">${metas.join(' &nbsp;·&nbsp; ')}</span>` : ''}
+                const detalheHTML = sig.detalhe
+                    ? `<span class="iti-body-detalhe"><i class="fas fa-circle-info fa-xs" style="margin-right:4px;opacity:.6;"></i>${escapeHtml(sig.detalhe)}</span>`
+                    : '';
+
+                const details = document.createElement('details');
+                details.className = `iti-signer-details ${classe}`;
+                details.innerHTML = `
+                    <summary>
+                        <div class="iti-summary-left">
+                            <i class="fas fa-signature" style="color:var(--secondary-color);flex-shrink:0;"></i>
+                            <span class="iti-signer-name" style="font-size:.92rem;font-weight:600;">${escapeHtml(sig.nome)}</span>
+                        </div>
+                        <div class="iti-summary-right">
+                            ${certVencidoHTML}
+                            <span class="iti-signer-badge ${badgeCls}">
+                                <i class="fas ${badgeIcon}"></i> ${badgeLabel}
+                            </span>
+                            <i class="fas fa-chevron-down iti-chevron"></i>
+                        </div>
+                    </summary>
+                    <div class="iti-signer-body">
+                        ${metas.length ? `<div class="iti-body-meta">${metas.join('')}${tsaMetaHTML}</div>` : (tsaMetaHTML ? `<div class="iti-body-meta">${tsaMetaHTML}</div>` : '')}
                         ${integridadeHTML}
-                    </div>
-                    <span class="iti-signer-badge ${badgeCls}">
-                        <i class="fas ${badgeIcon}"></i> ${badgeLabel}
-                    </span>`;
-                list.appendChild(card);
+                        ${detalheHTML}
+                    </div>`;
+                list.appendChild(details);
             });
 
             itiContent.appendChild(list);
