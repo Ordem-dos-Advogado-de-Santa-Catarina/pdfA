@@ -4,8 +4,8 @@
     --primary-color: #00498f;
     --secondary-color: #1e88e5;
     /* Caminho ABSOLUTO a partir da raiz do site — evita 404 quando o CSS
-       é servido de /css/ e o browser resolvia como /css/images/wallpaper.png */
-    --bg-blur: url('/images/wallpaper.png');
+       é servido de /css/ e o browser resolvia como /css/images/wallpaper.webp */
+    --bg-blur: url('/images/wallpaper.webp');
     --white: #fff;
     --gray: #f4f4f4;
     --text: #333;
